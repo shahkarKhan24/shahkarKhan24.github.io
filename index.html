@@ -44,7 +44,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+html{background:var(--bg)}
+html,body{color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 body{font-size:17px;line-height:1.6;font-weight:400}
 a{color:inherit;text-decoration:none}
 ::selection{background:var(--hot);color:#1a1206}
@@ -183,7 +184,16 @@ section{position:relative}
 .intro .facts div span{display:block;margin-top:10px;color:var(--ink-3);font-size:14px;max-width:26ch}
 @media (max-width:760px){.intro{padding:110px 0 80px}.intro .facts{grid-template-columns:1fr;gap:28px}}
 
-/* ---------- Pipeline (pinned scroll sequence over the field in relief) ---------- */
+/* ---------- Terrain: one landscape behind everything after the hero ---------- */
+#terrain{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;display:block}
+.flat #terrain{display:none}
+/* small text on the terrain: a little lighter, with a little night around it */
+.intro,.ask-intro,.experience,.rail-head,.stack-section,.contact{--ink-3:#8A95AD}
+.intro .facts span,.lede,.ask-note,.job,.rail-head,.stack-row,.edu,.contact .links,.contact .foot{text-shadow:0 0 5px var(--bg),0 0 14px var(--bg)}
+/* cards that are out of focus fade to navy, not to glass: the terrain must not show through their text */
+.card::after{content:"";position:absolute;inset:0;z-index:4;background:var(--bg);opacity:var(--fade,0);pointer-events:none}
+
+/* ---------- Pipeline (pinned scroll sequence, built on the terrain) ---------- */
 .pipeline{height:390vh}
 .pipeline .pin{position:sticky;top:0;height:100vh;overflow:hidden}
 .pipeline .pin-grid{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;pointer-events:none}
@@ -201,12 +211,8 @@ section{position:relative}
 .pipeline .stage-idx i{height:2px;width:36px;background:var(--line-strong);transition:background .4s,width .4s var(--ease)}
 .pipeline .stage-idx i.on{background:var(--hot);width:64px}
 .pipeline .stage-idx i.done{background:var(--ink-2)}
-/* the scene */
-.sys-view{position:absolute;inset:0}
-.sys-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.sys-view::after{content:"";position:absolute;inset:0;pointer-events:none;background:
-  linear-gradient(180deg,var(--bg) 0,rgba(15,21,33,0) 17%,rgba(15,21,33,0) 80%,var(--bg) 100%),
-  linear-gradient(90deg,var(--bg) 8%,rgba(15,21,33,.93) 36%,rgba(15,21,33,.55) 46%,rgba(15,21,33,0) 60%)}
+/* what you can touch: the labels, and the scene behind them */
+.sys-view{position:absolute;inset:0;touch-action:pan-y}
 .sys-labels{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
 .sys-label{position:absolute;left:0;top:0;white-space:nowrap;font:500 14.5px/1 var(--sans);color:var(--ink);padding:11px 15px;border-radius:8px;border:1px solid var(--line-strong);background:var(--bg-3);opacity:0;visibility:hidden}
 .sys-label.hot,.sys-label.lit,button.sys-label:hover,button.sys-label:active{border-color:var(--hot);background:linear-gradient(var(--hot-soft),var(--hot-soft)),var(--bg-3)}
@@ -237,11 +243,12 @@ button.sys-label{pointer-events:auto;padding:14px 17px;transition:border-color .
   .pipeline .stage .tip{margin-top:18px}
 }
 @media (max-width:900px){
-  /* the scene sticks to the top and the three stages scroll underneath it */
+  /* the scene keeps the upper half of the screen and the three stages scroll underneath it */
   .pipeline{height:auto}
   .pipeline .pin{position:relative;height:auto;overflow:visible}
-  .sys-view{position:sticky;top:0;height:50vh;height:50svh;z-index:3;background:var(--bg)}
-  .sys-view::after{background:linear-gradient(180deg,var(--bg) 0,rgba(15,21,33,0) 20%,rgba(15,21,33,0) 84%,var(--bg) 100%)}
+  .sys-view{position:sticky;top:0;height:50vh;height:50svh;z-index:3}
+  .pipeline .stage-text{-webkit-mask-image:linear-gradient(transparent var(--cut,-60px),#000 calc(var(--cut,-60px) + 40px));mask-image:linear-gradient(transparent var(--cut,-60px),#000 calc(var(--cut,-60px) + 40px))}
+  .flat .pipeline .stage-text{-webkit-mask-image:none;mask-image:none}
   .pipeline .pin-grid{display:block;height:auto;padding-top:34px;padding-bottom:40px}
   .pipeline .stage-text{min-height:0}
   .pipeline .stage-idx{display:none}
@@ -472,6 +479,7 @@ html.lenis{scroll-behavior:auto}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<canvas id="terrain" aria-hidden="true"></canvas>
 
 <div class="boot" id="boot" aria-hidden="true">
   <div class="boot-inner">
@@ -566,7 +574,6 @@ html.lenis{scroll-behavior:auto}
 <section class="pipeline" id="how" aria-label="How I build LLM systems: ground, orchestrate, ship">
   <div class="pin">
     <div class="sys-view" id="sysView">
-      <canvas id="sysCanvas" aria-hidden="true"></canvas>
       <div class="sys-labels" id="sysLabels"></div>
     </div>
     <div class="wrap pin-grid">
@@ -1393,50 +1400,61 @@ function setStage(s){
   idxBars.forEach((el, i) => { el.classList.toggle('on', i === s); el.classList.toggle('done', i < s); });
 }
 /* ---------------------------------------------------------------
-   How I build: the hero's activation field again, this time in
-   relief. One pipeline runs across it from left to right: context
-   is gathered (Ground), an agent hands out work (Orchestrate),
-   requests are served (Ship). Scroll moves the camera along the
-   line and draws it. The pointer, the tools and the API button do
-   the rest, and wherever work happens the field heats up.
-   Returns null without WebGL; the flat SVG diagram then takes over,
-   and also if the graphics context is lost later on.
+   The terrain: the hero's activation field again, in relief, behind
+   everything that follows the hero. One landscape, one camera, and
+   scroll moves the camera from stop to stop. The flat field rises
+   into hills; the pipeline is built on them (Ground, Orchestrate,
+   Ship); then a lit line leads down a valley, along the projects
+   and up to the last summit. The pointer warms the ground, a click
+   sends a cooling ring, as in the hero.
+   Returns null without WebGL: the page is then plain navy and the
+   pipeline falls back to its flat SVG diagram.
 ---------------------------------------------------------------- */
-function makeSystem(onLost){
-  const canvas = $('#sysCanvas'), view = $('#sysView'), box = $('#sysLabels');
+function makeTerrain(onLost){
+  const canvas = $('#terrain'), view = $('#sysView'), box = $('#sysLabels');
   let g = null;
   try{ g = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' }); }catch(err){ g = null; }
   if(!g || !g.getExtension('OES_standard_derivatives')) return null;
   const mix = (a, b, t) => a + (b - a)*t, smooth = (a, b, x) => { const t = clamp01((x - a)/(b - a)); return t*t*(3 - 2*t); };
   const EMBER = [.941, .651, .29], CYAN = [.431, .816, .902], DEEP = [.27, .50, .58], INK = [.914, .929, .961], SLATE = [.44, .50, .61];
 
-  /* The relief: quiet ground under the three scenes, hills between and behind them */
-  const X0 = -15, Z0 = -9.5, WX = 30, WZ = 17, NX = 240, NZ = 136, CX = [-7.5, 0, 7.5];
+  /* The land. Quiet ground under the three scenes; after them a valley that follows the path, with a summit at its end */
+  const STEP = .125, X0 = -20, Z0 = -15.5, PARTS = 8, PN = 113, NX = PARTS*PN, NZ = 184, ROWS = NZ + 1, CX = [-7.5, 0, 7.5], TOP = [84, -4.6];
   const lattice = (i, j) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0)/4294967296; };
   const noise = (x, z) => {
     const i = Math.floor(x), j = Math.floor(z), f = x - i, k = z - j, u = f*f*f*(f*(f*6 - 15) + 10), v = k*k*k*(k*(k*6 - 15) + 10);
     return mix(mix(lattice(i, j), lattice(i + 1, j), u), mix(lattice(i, j + 1), lattice(i + 1, j + 1), u), v);
   };
   const fbm = (x, z) => (noise(x, z) + .5*noise(x*2.03 + 17.3, z*2.03 + 5.1) + .22*noise(x*4.1 + 3.7, z*4.1 + 9.2))/1.72;
+  const path = x => mix(mix(.45, -3.2 + 1.3*Math.sin(x*.21 + .6) + .5*Math.sin(x*.47), smooth(9.3, 20, x)), TOP[1], smooth(74, 82, x));
   const shape = (x, z) => {
-    const r = Math.min(...CX.map(c => Math.hypot(x - c, z*.95 - .1))), open = smooth(1.3, 4.2, r);
-    return 2.5*Math.pow(fbm(x*.3 + 11.4, z*.3 + 4.2), 1.5)*(.2 + .8*open) + smooth(-3, -8.5, z)*1.5*fbm(x*.34 + 40, z*.3) - smooth(3.5, 7.5, z)*.5;
+    const far = smooth(11, 19, x), scene = Math.min(Math.hypot(x - CX[0], z*.95 - .1), Math.hypot(x - CX[1], z*.95 - .1), Math.hypot(x - CX[2], z*.95 - .1));
+    const open = mix(smooth(1.3, 4.2, scene), far && smooth(1, 5.8, Math.abs(z - path(x))), far), p = far && Math.hypot(x - TOP[0], z - TOP[1]);
+    return (2.5 + 2.6*far)*Math.pow(fbm(x*.3 + 11.4, z*.3 + 4.2), 1.5)*(.2 - .08*far + .8*open)
+      + smooth(mix(-3, -6, far), mix(-8.5, -13.5, far), z)*(1.5 + 1.6*far)*fbm(x*.34 + 40, z*.3) - smooth(3.5, 7.5, z)*(.5 + far) + far*3.4*Math.exp(-p*p/7)
+      + smooth(20, 27, x)*(1 - smooth(49, 55, x))*(4.6*fbm(x*.42 + 7.7, z*.3 + 9) - .5)*Math.exp(-(z - 3.6)*(z - 3.6)/3.4);   // the valley's near side, where Work looks along it
   };
-  const H = new Float32Array((NX + 1)*(NZ + 1));
-  for(let j = 0; j <= NZ; j++) for(let i = 0; i <= NX; i++) H[j*(NX + 1) + i] = shape(X0 + i*WX/NX, Z0 + j*WZ/NZ);
-  const grid = (A, cols, rows, x, z) => {
-    const u = clamp((x - X0)/WX*(cols - 1), 0, cols - 1.001), v = clamp((z - Z0)/WZ*(rows - 1), 0, rows - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j*cols + i;
-    return mix(mix(A[k], A[k + 1], a), mix(A[k + cols], A[k + cols + 1], a), b);
-  };
+  const H = new Float32Array((NX + 1)*ROWS), known = new Uint8Array(NX + 1);   // stored column by column, filled when needed
+  const column = i => { if(known[i]) return; known[i] = 1; for(let j = 0; j < ROWS; j++) H[i*ROWS + j] = shape(X0 + i*STEP, Z0 + j*STEP); };
+  function land(x, z){
+    const u = clamp((x - X0)/STEP, 0, NX - .001), v = clamp((z - Z0)/STEP, 0, NZ - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = i*ROWS + j; column(i); column(i + 1);
+    return mix(mix(H[k], H[k + 1], b), mix(H[k + ROWS], H[k + ROWS + 1], b), a);
+  }
 
-  /* The activation field, same idea as in the hero: heat spreads and fades, a click sends a cooling ring */
-  const AC = 120, AR = 68, CELL = WX/(AC - 1), LIFT = .34;
-  let A = new Float32Array(AC*AR), A2 = new Float32Array(AC*AR), rings = [];
+  /* The activation field, same idea as in the hero: heat spreads and fades, a click sends a cooling ring.
+     It covers a window of the land that travels with the camera. */
+  const CELL = .25, AC = 120, AR = 93, LIFT = .34;
+  let A = new Float32Array(AC*AR), A2 = new Float32Array(AC*AR), wx = 0, rings = [], stirred = 1;
   const bytes = new Uint8Array(AC*AR);
+  function follow(x){
+    const want = clamp(Math.round((x - X0)/CELL - AC*.47), 0, Math.round(NX*STEP/CELL) - AC), by = want - wx; if(Math.abs(by) < 4) return;
+    A2.fill(0); if(Math.abs(by) < AC) for(let j = 0; j < AR; j++) for(let i = Math.max(0, -by); i < Math.min(AC, AC - by); i++) A2[j*AC + i] = A[j*AC + i + by];
+    [A, A2] = [A2, A]; wx = want; stirred = 1;
+  }
   const heat = (x, z, rad, amt) => {
-    const ci = (x - X0)/CELL, cj = (z - Z0)/WZ*(AR - 1), R = rad/CELL;
-    for(let j = Math.max(0, Math.floor(cj - R)); j <= Math.min(AR - 1, Math.ceil(cj + R)); j++)
-      for(let i = Math.max(0, Math.floor(ci - R)); i <= Math.min(AC - 1, Math.ceil(ci + R)); i++){
+    const ci = (x - X0)/CELL - wx, cj = (z - Z0)/CELL, R = rad/CELL;
+    for(let j = Math.max(1, Math.floor(cj - R)); j <= Math.min(AR - 2, Math.ceil(cj + R)); j++)
+      for(let i = Math.max(1, Math.floor(ci - R)); i <= Math.min(AC - 2, Math.ceil(ci + R)); i++){
         const q = ((i - ci)*(i - ci) + (j - cj)*(j - cj))/(R*R);
         if(q < 1) A[j*AC + i] += amt*Math.exp(-q*2.4);
       }
@@ -1444,25 +1462,26 @@ function makeSystem(onLost){
   function stepField(f){
     for(const r of rings){
       r.age += f*16.67; const R = r.age*.0042, amp = .085*Math.max(0, 1 - r.age/1300)*f;
-      for(let j = 0; j < AR; j++) for(let i = 0; i < AC; i++){
-        const q = Math.hypot(X0 + i*CELL - r.x, Z0 + j*WZ/(AR - 1) - r.z) - R;
+      for(let j = 1; j < AR - 1; j++) for(let i = 1; i < AC - 1; i++){
+        const q = Math.hypot(X0 + (wx + i)*CELL - r.x, Z0 + j*CELL - r.z) - R;
         if(Math.abs(q) < .8) A[j*AC + i] -= amp*Math.exp(-q*q/.1);
       }
     }
     rings = rings.filter(r => r.age < 1300);
-    const loss = Math.pow(.972, f);
-    for(let j = 0; j < AR; j++){
-      const o = j*AC, u = (j ? j - 1 : 0)*AC, b = (j < AR - 1 ? j + 1 : j)*AC;
-      for(let i = 0; i < AC; i++){
-        const v0 = A[o + i], v = (v0 + .16*((A[o + (i ? i - 1 : 0)] + A[o + (i < AC - 1 ? i + 1 : i)] + A[u + i] + A[b + i])*.25 - v0))*loss;
-        A2[o + i] = v < -.9 ? -.9 : v > 1.15 ? 1.15 : v;
-      }
+    const loss = Math.pow(.972, f); let most = 0;
+    for(let j = 1; j < AR - 1; j++) for(let i = 1, o = j*AC + 1; i < AC - 1; i++, o++){
+      const v0 = A[o], v = (v0 + .16*((A[o - 1] + A[o + 1] + A[o - AC] + A[o + AC])*.25 - v0))*loss, c = v < -.9 ? -.9 : v > 1.15 ? 1.15 : v, e = Math.abs(c - bytes[o]/121.4 + .9);
+      A2[o] = c; if(e > most) most = e;
     }
-    [A, A2] = [A2, A];
+    [A, A2] = [A2, A]; if(most > .009) stirred = 1;   // compared with what is on screen
   }
-  const ground = (x, z) => grid(H, NX + 1, NZ + 1, x, z) + LIFT*grid(A, AC, AR, x, z);
+  function warmth(x, z){
+    const u = clamp((x - X0)/CELL - wx, 0, AC - 1.001), v = clamp((z - Z0)/CELL, 0, AR - 1.001), i = u | 0, j = v | 0, k = j*AC + i;
+    return mix(mix(A[k], A[k + 1], u - i), mix(A[k + AC], A[k + AC + 1], u - i), v - j);
+  }
+  const ground = (x, z) => land(x, z)*cam.rise + LIFT*warmth(x, z);
 
-  /* WebGL: the relief is a mesh drawn as a halftone, everything on it is points */
+  /* WebGL: the relief is a mesh drawn as a halftone, everything on it is points. Both are dimmed where text needs quiet. */
   const VTF = g.getParameter(g.MAX_VERTEX_TEXTURE_IMAGE_UNITS) > 0;
   const program = (vs, fs) => {
     const p = g.createProgram();
@@ -1474,10 +1493,15 @@ function makeSystem(onLost){
     g.linkProgram(p);
     return g.getProgramParameter(p, g.LINK_STATUS) ? p : null;
   };
-  const relief = program(`attribute vec3 aP;attribute vec2 aN;uniform mat4 uM;uniform sampler2D uA;uniform vec4 uBox;varying vec3 vP;varying vec3 vN;
-void main(){vec3 p=aP;${VTF ? `p.y+=(texture2D(uA,(aP.xz-uBox.xy)*uBox.zw).r*2.1-.9)*${LIFT.toFixed(2)};` : ''}vP=p;vN=vec3(aN.x,1.,aN.y);gl_Position=uM*vec4(p,1.);}`,
+  const QUIET = `uniform vec4 uAcross,uDown;uniform vec3 uTop;uniform vec2 uRes;
+float quiet(){vec2 s=gl_FragCoord.xy/uRes;s.y=1.-s.y;
+  float a=mix(uAcross.z,uAcross.w,smoothstep(uAcross.x,uAcross.y,s.x));
+  a=mix(a,max(a,uDown.z),smoothstep(uDown.x,uDown.y,s.y));
+  return max(max(a,1.-smoothstep(uTop.x,uTop.x+uTop.y,s.y)),uTop.z);}`;
+  const relief = program(`attribute vec3 aP;attribute vec2 aN;uniform mat4 uM;uniform sampler2D uA;uniform vec4 uBox;uniform float uRise;varying vec3 vP;varying vec3 vN;
+void main(){vec3 p=aP;p.y*=uRise;${VTF ? `p.y+=(texture2D(uA,(aP.xz-uBox.xy)*uBox.zw).r*2.1-.9)*${LIFT.toFixed(2)};` : ''}vP=p;vN=vec3(aN.x*uRise,1.,aN.y*uRise);gl_Position=uM*vec4(p,1.);}`,
 `#extension GL_OES_standard_derivatives:enable
-precision highp float;varying vec3 vP;varying vec3 vN;uniform sampler2D uA;uniform vec4 uBox;uniform vec3 uCam;uniform float uPitch,uFog;
+precision highp float;varying vec3 vP;varying vec3 vN;uniform sampler2D uA;uniform vec4 uBox;uniform vec3 uCam,uSun;uniform float uFog,uRise;${QUIET}
 float act(vec2 p){return texture2D(uA,(p-uBox.xy)*uBox.zw).r*2.1-.9;}
 vec3 ramp(float t){
   vec3 slate=vec3(.106,.137,.2);
@@ -1486,34 +1510,47 @@ vec3 ramp(float t){
 }
 void main(){
   vec3 bg=vec3(.059,.082,.129),n=normalize(vN);float d=length(vP-uCam);
-  float lit=pow(clamp(dot(n,normalize(vec3(.62,.62,-.48))),0.,1.),1.6);
-  vec2 q=vP.xz/uPitch,c=floor(q)+.5;float t=act(c*uPitch),a=abs(t),ts=act(vP.xz),as=min(abs(ts),1.2);
+  float lit=pow(clamp(dot(n,normalize(uSun)),0.,1.),1.6)*mix(.45,1.,uRise);
+  vec2 q=vP.xz/.105,c=floor(q)+.5;float t=act(c*.105),a=abs(t),ts=act(vP.xz),as=min(abs(ts),1.2);
   vec2 fw=fwidth(q);float w=max(fw.x,fw.y);
   float r=.11+.20*lit+.24*smoothstep(.02,1.,a),m=1.-smoothstep(r-w*.75,r+w*.75,length(q-c));
   m=mix(m,3.14*r*r,smoothstep(.3,.75,w));
   vec3 col=bg+vec3(.030,.040,.060)*lit+ramp(ts)*pow(as,1.5)*.24;
   vec3 dc=mix(mix(vec3(.15,.19,.27),vec3(.36,.45,.58),lit),ramp(t),smoothstep(0.,.35,a));
   col=mix(col,dc,m*(.62+.38*smoothstep(0.,.6,a)));
-  float f=1.-exp(-pow(d*uFog,2.8));f=max(f,smoothstep(12.2,14.8,abs(vP.x)));f=max(f,smoothstep(-6.8,-9.3,vP.z));
-  gl_FragColor=vec4(mix(col,bg,f),1.);}`);
+  float f=1.-exp(-pow(d*uFog,2.8)),e=smoothstep(10.,20.,vP.x);
+  f=max(f,smoothstep(mix(-6.8,-11.8,e),mix(-9.3,-15.3,e),vP.z));f=max(f,smoothstep(5.8,7.4,vP.z));f=max(f,max(smoothstep(-16.,-19.6,vP.x),smoothstep(88.,92.6,vP.x)));
+  gl_FragColor=vec4(mix(col,bg,max(f,quiet())),1.);}`);
   const points = program(`attribute vec3 aP;attribute vec4 aC;attribute vec2 aS;uniform mat4 uM;uniform float uPx,uFog;uniform vec3 uCam;varying vec4 vC;varying float vK,vF;
 void main(){gl_Position=uM*vec4(aP,1.);gl_PointSize=clamp(aS.x*uPx/gl_Position.w,1.5,240.);vC=aC;vK=aS.y;vF=exp(-pow(length(aP-uCam)*uFog,2.8));}`,
-`precision highp float;varying vec4 vC;varying float vK,vF;
-void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF;vec3 c=vC.rgb;
+`precision highp float;varying vec4 vC;varying float vK,vF;uniform float uShy;${QUIET}
+void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(),uShy);vec3 c=vC.rgb;
   if(vK<.5){float a=smoothstep(1.,.65,r)*k;gl_FragColor=vec4(c*a,a);return;}
   if(vK<1.5){if(r>1.)discard;float l=clamp(dot(vec3(p.x,-p.y,sqrt(1.-r*r)),normalize(vec3(.5,.75,.45))),0.,1.);c=c*(.62+.5*l)+.18*l*l*l;float a=smoothstep(1.,.9,r)*k;gl_FragColor=vec4(c*a,a);return;}
   float a=exp(-r*r*4.5)*k*smoothstep(1.,.6,r);gl_FragColor=vec4(c*a,0.);}`);
   if(!relief || !points) return null;
   const names = (p, list) => Object.fromEntries(list.map(n => [n, g.getUniformLocation(p, n)]));
-  const uR = names(relief, ['uM', 'uA', 'uBox', 'uCam', 'uPitch', 'uFog']), uP = names(points, ['uM', 'uPx', 'uFog', 'uCam']);
+  const uR = names(relief, ['uM', 'uA', 'uBox', 'uCam', 'uSun', 'uFog', 'uRise', 'uAcross', 'uDown', 'uTop', 'uRes']), uP = names(points, ['uM', 'uPx', 'uShy', 'uFog', 'uCam', 'uAcross', 'uDown', 'uTop', 'uRes']);
   const buffer = (type, data, use = g.STATIC_DRAW) => { const b = g.createBuffer(); g.bindBuffer(type, b); g.bufferData(type, data, use); return b; };
-  const mesh = new Float32Array((NX + 1)*(NZ + 1)*5), index = new Uint16Array(NX*NZ*6), dx = WX/NX, dz = WZ/NZ;
-  for(let j = 0, k = 0, m = 0; j <= NZ; j++) for(let i = 0; i <= NX; i++, k += 5){
-    const c = j*(NX + 1) + i, L = H[i ? c - 1 : c], Rr = H[i < NX ? c + 1 : c], U = H[j ? c - NX - 1 : c], Dn = H[j < NZ ? c + NX + 1 : c];
-    mesh[k] = X0 + i*dx; mesh[k + 1] = H[c]; mesh[k + 2] = Z0 + j*dz; mesh[k + 3] = (L - Rr)/(2*dx); mesh[k + 4] = (U - Dn)/(2*dz);
-    if(i < NX && j < NZ){ const n = NX + 1; index.set([c, c + n, c + 1, c + 1, c + n, c + n + 1], m); m += 6; }
+  // the mesh comes in parts along x, all with the same topology; a part is built when there is time, or when it comes into view
+  const index = new Uint16Array(PN*NZ*6), parts = Array(PARTS).fill(null), todo = [0, 1, 2, 3, 4, 5, 6, 7];
+  for(let i = 0, m = 0; i < PN; i++) for(let j = 0; j < NZ; j++, m += 6){ const c = i*ROWS + j; index.set([c, c + 1, c + ROWS, c + ROWS, c + 1, c + ROWS + 1], m); }
+  const bIndex = buffer(g.ELEMENT_ARRAY_BUFFER, index);
+  function part(n){
+    if(parts[n]) return parts[n];
+    const i0 = n*PN, V = new Float32Array((PN + 1)*ROWS*5); let hi = 0;
+    for(let i = Math.max(0, i0 - 1); i <= Math.min(NX, i0 + PN + 1); i++) column(i);
+    for(let i = 0, k = 0; i <= PN; i++) for(let j = 0; j < ROWS; j++, k += 5){
+      const x = i0 + i, c = x*ROWS + j, L = H[x ? c - ROWS : c], R = H[x < NX ? c + ROWS : c], U = H[j ? c - 1 : c], D = H[j < NZ ? c + 1 : c];
+      V[k] = X0 + x*STEP; V[k + 1] = H[c]; V[k + 2] = Z0 + j*STEP; V[k + 3] = (L - R)/(2*STEP); V[k + 4] = (U - D)/(2*STEP); if(H[c] > hi) hi = H[c];
+    }
+    return parts[n] = { b: buffer(g.ARRAY_BUFFER, V), x0: X0 + i0*STEP, x1: X0 + (i0 + PN)*STEP, hi: hi + .4 };
   }
-  const bMesh = buffer(g.ARRAY_BUFFER, mesh), bIndex = buffer(g.ELEMENT_ARRAY_BUFFER, index);
+  function build(){ // a few milliseconds of land per frame, nearest the start first
+    if(!todo.length) return; const n = todo[0], t0 = performance.now(), from = Math.max(0, n*PN - 1), to = Math.min(NX, n*PN + PN + 1);
+    let i = from; while(i <= to && (known[i] || performance.now() - t0 < 3)) column(i++);
+    if(i > to){ part(n); todo.shift(); }
+  }
   const MAX = 7000, pts = new Float32Array(MAX*9), bPts = buffer(g.ARRAY_BUFFER, pts, g.DYNAMIC_DRAW); let np = 0;
   const attr = (p, name, b, size, stride, off) => { const l = g.getAttribLocation(p, name); if(l < 0) return; g.bindBuffer(g.ARRAY_BUFFER, b); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, size, g.FLOAT, false, stride, off); };
   const tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tex); g.pixelStorei(g.UNPACK_ALIGNMENT, 1);
@@ -1527,32 +1564,63 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF;vec3 c=vC.rgb
   };
   const ball = (p, c, a, size, halo = .8) => { put(p, c, a*halo, size*4.2, 2); put(p, c, a, size, 1); };
 
-  /* Camera */
-  const VIEW = [{ yaw: .24, pitch: .44, dist: 7.0 }, { yaw: -.24, pitch: .52, dist: 7.2 }, { yaw: .08, pitch: .42, dist: 7.0 }];
-  const TAN = Math.tan(.33); let M, eye, fwd, right, up, sx = 0, sy = 0, W = 1, Hh = 1;
+  /* The camera's stops. x, y, z is what it looks at; rise is how far the flat field has become land; sx and sy move
+     the view off the text; tip is where the lit line has got to, and with keep the camera stays that far from the line.
+     q dims the land for text: between which two points across the screen, and how much left and right of them.
+     m is what a phone does differently (there q is one value for the whole screen). */
+  const STOPS = [
+    { x: -12.4, y: 0, z: -1.2, yaw: 0, pitch: 1.42, dist: 11, rise: 0, q: [.4, .7, .5, .1], m: { q: .4 } },                                        // the hero's field, still flat
+    { x: -11, y: .8, z: -1, yaw: .5, pitch: .46, dist: 8.4, sx: .42, q: [.56, .92, .62, 0], m: { q: .45 } },                                       // it rises
+    { x: CX[0], y: .85, z: .2, yaw: .24, pitch: .44, dist: 7, sx: .37, q: [.34, .6, .97, 0], m: { q: 0, sx: 0 } },                                 // Ground
+    { x: CX[1], y: .85, z: .2, yaw: -.24, pitch: .52, dist: 7.2, sx: .37, q: [.34, .6, .97, 0], m: { q: 0, sx: 0 } },                              // Orchestrate
+    { x: CX[2], y: .85, z: .2, yaw: .08, pitch: .42, dist: 7, sx: .37, q: [.34, .6, .97, 0], m: { q: 0, sx: 0 } },                                 // Ship
+    { x: 17, y: 1, z: -3.6, yaw: -.4, pitch: .36, dist: 8.6, q: [.36, .5, .56, .1], m: { q: .45 } },                                               // Ask
+    { x: 26, y: 1.2, yaw: -1.12, pitch: .26, dist: 8.4, sx: .56, tip: 27.4, keep: .1, q: [.5, .8, .58, 0], m: { q: .45, sy: .1 } },                 // Work, into the valley
+    { x: 46, y: 1.2, yaw: -1.2, pitch: .24, dist: 8.4, sx: .56, tip: 48, keep: .1, q: [.5, .8, .58, 0], m: { q: .45, sy: .1 } },                    // Work, end of the valley
+    { x: 55, y: 1.5, yaw: -.24, pitch: .3, dist: 9, tip: 56, keep: -2.8, q: [0, 1, .12, .12], m: { q: .2 } },                                      // Projects, first card
+    { x: 68, y: 1.5, yaw: .2, pitch: .3, dist: 9, tip: 69, keep: -2.8, q: [0, 1, .12, .12], m: { q: .2 } },                                        // Projects, last card
+    { x: 75.5, y: .6, z: -3, yaw: .34, pitch: .8, dist: 12, tip: 81.3, q: [0, 1, .5, .44], m: { q: .45, pitch: .6 } },                               // Stack, from above
+    { x: 82.6, y: 2, z: -4.2, yaw: .3, pitch: .2, dist: 9.4, sx: .46, tip: 84, q: [.42, .66, .84, 0], m: { q: .22, x: 84, y: 3.6, z: TOP[1], sx: .52, sy: .7, dist: 8.6 } }   // Contact, the summit
+  ].map(s => ({ rise: 1, sx: 0, sy: 0, tip: 9.3, z: -3, stay: s.keep === undefined ? 0 : 1, keep: 0, ...s }));
+  STOPS[0].rise = 0;
+  const PHONE = STOPS.map(s => ({ ...s, ...s.m, q: [0, 1, s.m.q, s.m.q] }));
+  const cr = (a, b, c, e, t) => b + .5*t*(c - a + t*(2*a - 5*b + 4*c - e + t*(3*(b - c) + e - a)));
+  const TAN = Math.tan(.33), cam = { rise: 1 }; let M, eye, fwd, right, up, k = 1, W = 1, Hh = 1;
   const look = { yaw: 0, px: 0, py: 0, tx: 0, ty: 0 };
-  function setCamera(c){
-    const i = Math.min(1, Math.floor(c)), t = c - i, a = VIEW[i], b = VIEW[i + 1], fit = isNarrow() ? (W/Hh < .8 ? 1.42 : W/Hh < 1.15 ? 1.24 : 1.05) : Math.max(1, 1.64*Hh/W);
-    const yaw = mix(a.yaw, b.yaw, t) + look.yaw + look.px*.05, pitch = mix(a.pitch, b.pitch, t) + look.py*.02 + (isNarrow() && fit > 1.3 ? .1 : 0), dist = (mix(a.dist, b.dist, t) + Math.sin(t*Math.PI)*.9)*fit;
-    const x = mix(CX[i], CX[i + 1], t), y = .85, z = .2, cp = Math.cos(pitch), sp = Math.sin(pitch);
-    fwd = [-Math.sin(yaw)*cp, -sp, -Math.cos(yaw)*cp]; eye = [x - fwd[0]*dist, y - fwd[1]*dist, z - fwd[2]*dist];
-    right = [Math.cos(yaw), 0, -Math.sin(yaw)]; up = [right[1]*fwd[2] - right[2]*fwd[1], right[2]*fwd[0] - right[0]*fwd[2], right[0]*fwd[1] - right[1]*fwd[0]];
-    sx = isNarrow() ? 0 : .37; sy = isNarrow() ? -.04 : 0;
-    const F = 1/TAN, n = .2, r = 60, e = v => -(v[0]*eye[0] + v[1]*eye[1] + v[2]*eye[2]), dr = e(right), du = e(up), df = e(fwd), A1 = (r + n)/(n - r), B1 = 2*r*n/(n - r);
-    // clip = projection (with the off-centre shift sx, sy) times view, written out
-    const row = (s, v, o, shift) => [s*v[0] + shift*fwd[0], s*v[1] + shift*fwd[1], s*v[2] + shift*fwd[2], s*o + shift*df];
-    const X = row(F*Hh/W, right, dr, sx), Y = row(F, up, du, sy), Z = [-A1*fwd[0], -A1*fwd[1], -A1*fwd[2], -A1*df + B1], Q = [fwd[0], fwd[1], fwd[2], df];
+  function setCamera(u){
+    const narrow = isNarrow(), list = narrow ? PHONE : STOPS, v = clamp(u + 2, 0, list.length - 1), i = Math.min(list.length - 2, Math.floor(v)), t = v - i, S = n => list[clamp(n, 0, list.length - 1)];
+    for(const key of ['x', 'y', 'z', 'yaw', 'pitch', 'dist', 'sx', 'sy']) cam[key] = cr(S(i - 1)[key], S(i)[key], S(i + 1)[key], S(i + 2)[key], t);
+    for(const key of ['tip', 'keep']) cam[key] = mix(S(i)[key], S(i + 1)[key], t);
+    cam.z = mix(cam.z, path(cam.tip) + cam.keep, smooth(0, 1, mix(S(i).stay, S(i + 1).stay, t)));
+    cam.rise = mix(S(i).rise, S(i + 1).rise, smooth(0, 1, t)); cam.q = S(i).q.map((a, n) => mix(a, S(i + 1).q[n], t));
+    if(!narrow) cam.q[3] = Math.max(cam.q[3], .56*smooth(1240, 1120, W)*smooth(3.3, 3.9, u)*(1 - smooth(5.1, 5.7, u)));   // small windows: Work's text reaches the line
+    // on a phone the pipeline plays in the upper half of the screen, and the text gets the lower half
+    const half = narrow ? smooth(-.7, -.05, u)*(1 - smooth(2.05, 2.7, u)) : 0; k = mix(1, view.offsetHeight/Hh, half); cam.half = half;
+    const shape = W/(Hh*k), fit = narrow ? mix(1.8, shape < .8 ? 1.42 : shape < 1.15 ? 1.24 : 1.05, half) : Math.max(1, 1.64/shape);
+    const yaw = cam.yaw + look.yaw + look.px*.05, pitch = cam.pitch + look.py*.02 + (shape < 1.15 ? .1*half : 0), dist = (cam.dist + (u > 0 && u < 2 ? Math.sin(u % 1*Math.PI)*.9 : 0))*fit, cp = Math.cos(pitch), sp = Math.sin(pitch);
+    fwd = [-Math.sin(yaw)*cp, -sp, -Math.cos(yaw)*cp]; eye = [cam.x - fwd[0]*dist, cam.y - fwd[1]*dist, cam.z - fwd[2]*dist]; eye[1] = Math.max(eye[1], land(eye[0], eye[2])*cam.rise + .9);
+    right = [Math.cos(yaw), 0, -Math.sin(yaw)]; up = [right[1]*fwd[2] - right[2]*fwd[1], right[2]*fwd[0] - right[0]*fwd[2], right[0]*fwd[1] - right[1]*fwd[0]]; cam.sy += 1 - k - .04*k*half;
+    const F = k/TAN, n = .2, r = 60, e = a => -(a[0]*eye[0] + a[1]*eye[1] + a[2]*eye[2]), dr = e(right), du = e(up), df = e(fwd), A1 = (r + n)/(n - r), B1 = 2*r*n/(n - r);
+    // clip = projection (with the off-centre shift) times view, written out
+    const row = (s, a, o, shift) => [s*a[0] + shift*fwd[0], s*a[1] + shift*fwd[1], s*a[2] + shift*fwd[2], s*o + shift*df];
+    const X = row(F*Hh/W, right, dr, cam.sx), Y = row(F, up, du, cam.sy), Z = [-A1*fwd[0], -A1*fwd[1], -A1*fwd[2], -A1*df + B1], Q = [fwd[0], fwd[1], fwd[2], df];
     M = new Float32Array([X[0], Y[0], Z[0], Q[0], X[1], Y[1], Z[1], Q[1], X[2], Y[2], Z[2], Q[2], X[3], Y[3], Z[3], Q[3]]);
   }
-  const project = p => { const w = M[3]*p[0] + M[7]*p[1] + M[11]*p[2] + M[15]; return [((M[0]*p[0] + M[4]*p[1] + M[8]*p[2] + M[12])/w*.5 + .5)*W, (.5 - (M[1]*p[0] + M[5]*p[1] + M[9]*p[2] + M[13])/w*.5)*Hh, w]; };
-  const ray = (mx, my) => { const a = (mx/W*2 - 1 - sx)*TAN*W/Hh, b = (1 - my/Hh*2 - sy)*TAN; return [0, 1, 2].map(k => fwd[k] + right[k]*a + up[k]*b); };
-  function pick(mx, my){ // where the pointer touches the field
+  const clip = (x, y, z) => [0, 1, 3].map(r => M[r]*x + M[4 + r]*y + M[8 + r]*z + M[12 + r]);
+  const project = p => { const [x, y, w] = clip(...p); return [(x/w*.5 + .5)*W, (.5 - y/w*.5)*Hh, w]; };
+  const inView = b => { // is any of this part of the land on screen?
+    if(b.x0 > eye[0] + 25 || b.x1 < eye[0] - 25) return false; const c = [];
+    for(const x of [b.x0, b.x1]) for(const y of [-1.6, b.hi]) for(const z of [Z0, Z0 + NZ*STEP]) c.push(clip(x, y, z));
+    return !(c.every(p => p[0] > p[2]) || c.every(p => p[0] < -p[2]) || c.every(p => p[1] > p[2]) || c.every(p => p[1] < -p[2]) || c.every(p => p[2] < 0));
+  };
+  const ray = (mx, my) => { const a = (mx/W*2 - 1 - cam.sx)*TAN/k*W/Hh, b = (1 - my/Hh*2 - cam.sy)*TAN/k; return [0, 1, 2].map(n => fwd[n] + right[n]*a + up[n]*b); };
+  function pick(mx, my){ // where the pointer touches the land
     const r = ray(mx, my);
-    for(let t = 1, k = 0; k < 220; k++){ const x = eye[0] + r[0]*t, y = eye[1] + r[1]*t, z = eye[2] + r[2]*t, h = y - ground(x, z); if(h < .02) return Math.abs(x) < 14 && z > -8.5 && z < 7 ? [x, z] : null; t += Math.max(.03, h*.5); if(t > 30) return null; }
+    for(let t = 1, n = 0; n < 220; n++){ const x = eye[0] + r[0]*t, y = eye[1] + r[1]*t, z = eye[2] + r[2]*t, h = y - land(x, z)*cam.rise; if(h < .02) return x > X0 && x < 92 && z > -15 && z < 7 ? [x, z] : null; t += Math.max(.03, h*.5); if(t > 30) return null; }
     return null;
   }
 
-  /* Nodes stand on the field; their labels are real buttons where they do something */
+  /* Nodes stand on the land; their labels are real buttons where they do something */
   const node = (scene, x, z, h) => ({ x: CX[scene] + x, z, h });
   const top = n => [n.x, ground(n.x, n.z) + n.h, n.z];
   const N = {
@@ -1565,6 +1633,7 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF;vec3 c=vC.rgb
     if(click){ el.type = 'button'; el.addEventListener('click', click); }
     box.appendChild(el); return { el, w: 0 };
   };
+  let viewTop = 0;   // the labels scroll with their section, the land does not
   const place = (l, p, a, lift = 0) => {
     const q = project(p); if(!isNarrow()) a *= smooth(W*.36, W*.43, q[0]);   // never on top of the text
     const on = a > .04 && q[2] > 0 && q[0] > -80 && q[0] < W + 80;
@@ -1572,90 +1641,104 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF;vec3 c=vC.rgb
     l.el.style.pointerEvents = a < .5 ? 'none' : '';
     if(!l.w) l.w = l.el.offsetWidth;
     const x = isNarrow() ? clamp(q[0], l.w/2 + 8, W - l.w/2 - 8) : q[0];
-    l.el.style.opacity = a.toFixed(2); l.el.style.transform = `translate(${x.toFixed(1)}px,${(q[1] - lift).toFixed(1)}px) translate(-50%,-50%)`;
+    l.el.style.opacity = a.toFixed(2); l.el.style.transform = `translate(${x.toFixed(1)}px,${(q[1] - lift - viewTop).toFixed(1)}px) translate(-50%,-50%)`;
   };
   const calls = [], reqs = [], bars = Array.from({ length: 26 }, (_, i) => .24 + .36*noise(i*.7, 3));
   const L = {
     query: label('Query', 'hot small'), embed: label('Embed'), context: label('Context'), agent: label('Agent', 'hot'),
     tools: N.tools.map(([n], i) => label(n, '', () => calls.push({ to: i, t: 0 }))),
-    api: label('API', '', () => { for(let k = 0; k < 16; k++) reqs.push({ t: -k*.055 - Math.random()*.03, v: .8 + Math.random()*.5, burst: 1 }); }),
+    api: label('API', '', () => { for(let n = 0; n < 16; n++) reqs.push({ t: -n*.055 - Math.random()*.03, v: .8 + Math.random()*.5, burst: 1 }); }),
     infer: label('Inference', 'hot'), reply: label('Response'), trace: label('Metrics and traces')
   };
   L.tools.forEach((l, i) => l.el.setAttribute('aria-label', `Send the agent to ${N.tools[i][0]}`)); L.api.el.setAttribute('aria-label', 'Send a burst of requests to the API');
+  const labels = [L.query, L.embed, L.context, L.agent, L.api, L.infer, L.reply, L.trace, ...L.tools], hide = list => list.forEach(l => { l.el.style.visibility = 'hidden'; });
 
   const arc = (a, b, t, h) => [mix(a[0], b[0], t), mix(a[1], b[1], t) + Math.sin(t*Math.PI)*h, mix(a[2], b[2], t)];
-  const wire = (a, b, h, c, alpha, drawn = 1, n = 60, size = .02) => { for(let k = 1; k < n; k++) if(k/n <= drawn) put(arc(a, b, k/n, h), c, alpha, size); };
-  const pole = (n, c, a) => { const y = ground(n.x, n.z); for(let k = 0; k < 26; k++) put([n.x, y + (n.h - .12)*k/25, n.z], c, a*.5, .016); };
-  // the line between the scenes, laid on the field
-  const trunk = (a, b) => Array.from({ length: 130 }, (_, k) => { const t = k/129, s = t*t*(3 - 2*t); return [mix(a.x, b.x, t), mix(a.z, b.z, s) + Math.sin(t*Math.PI*2)*.5]; });
+  const wire = (a, b, h, c, alpha, drawn = 1, n = 60, size = .02) => { for(let i = 1; i < n; i++) if(i/n <= drawn) put(arc(a, b, i/n, h), c, alpha, size); };
+  const pole = (n, c, a) => { const y = ground(n.x, n.z); for(let i = 0; i < 26; i++) put([n.x, y + (n.h - .12)*i/25, n.z], c, a*.5, .016); };
+  // the line between the scenes, laid on the land
+  const trunk = (a, b) => Array.from({ length: 130 }, (_, n) => { const t = n/129, s = t*t*(3 - 2*t); return [mix(a.x, b.x, t), mix(a.z, b.z, s) + Math.sin(t*Math.PI*2)*.5]; });
   const lines = [trunk(N.context, N.agent), trunk(N.agent, N.infer)];
   const rnd = seeded(21), notes = [];
-  for(let k = 0; k < 5; k++) for(let i = 0; i < 28; i++){
-    const j = () => (rnd() + rnd() + rnd() - 1.5)*.86, a = k*1.257 + .5, x = CX[0] + .1 + Math.cos(a)*1.2 + j(), z = .05 + Math.sin(a)*1.05 + j();
-    notes.push([x, .95 + ground(CX[0], 0) + j()*.62 + (k % 2)*.12, z]);
+  for(let n = 0; n < 5; n++) for(let i = 0; i < 28; i++){
+    const j = () => (rnd() + rnd() + rnd() - 1.5)*.86, a = n*1.257 + .5, x = CX[0] + .1 + Math.cos(a)*1.2 + j(), z = .05 + Math.sin(a)*1.05 + j();
+    notes.push([x, .95 + land(CX[0], 0) + j()*.62 + (n % 2)*.12, z]);
   }
   const query = [CX[0], 1.4, 0], nearest = p => notes.map((n, i) => [Math.hypot(n[0] - p[0], n[1] - p[1], n[2] - p[2]), i]).sort((a, b) => a[0] - b[0]).slice(0, 5);
   function aim(mx, my){ // the query sits under the pointer, at the depth where the notes are
     const r = ray(mx, my), mid = [CX[0] + .1, 1.1, .05], t0 = (mid[0] - eye[0])*r[0] + (mid[1] - eye[1])*r[1] + (mid[2] - eye[2])*r[2], len = r[0]*r[0] + r[1]*r[1] + r[2]*r[2];
     let best = null, least = 1e9;
-    for(let k = -6; k <= 6; k++){
-      const t = t0/len + k*.3, p = [eye[0] + r[0]*t, eye[1] + r[1]*t, eye[2] + r[2]*t]; if(p[1] < ground(p[0], p[2]) + .2) continue;
-      const cost = nearest(p).reduce((s, n) => s + n[0], 0)/5 + Math.abs(k)*.02; if(cost < least){ least = cost; best = p; }
+    for(let n = -6; n <= 6; n++){
+      const t = t0/len + n*.3, p = [eye[0] + r[0]*t, eye[1] + r[1]*t, eye[2] + r[2]*t]; if(p[1] < ground(p[0], p[2]) + .2) continue;
+      const cost = nearest(p).reduce((s, q) => s + q[0], 0)/5 + Math.abs(n)*.02; if(cost < least){ least = cost; best = p; }
     }
     return best && Math.hypot(best[0] - mid[0], best[1] - mid[1], best[2] - mid[2]) < 2.7 ? best : null;
   }
 
-  /* Input: hover or drag to steer, click to send a pulse */
-  const ptr = { x: 0, y: 0, on: false }; let down = null;
-  const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  canvas.addEventListener('pointermove', e => {
-    [ptr.x, ptr.y] = local(e); ptr.on = true;
+  /* Input. In the pipeline: hover or drag to steer, drag to look around. Everywhere: the pointer warms the land, a click sends a ring. */
+  const ptr = { x: 0, y: 0, on: false, scene: false }, SOLID = 'a,button,input,dialog,.card,.console,.hero,.mnav,#noteMap'; let down = null;
+  addEventListener('pointermove', e => {
+    const t = e.target.closest ? e.target : d.body; ptr.x = e.clientX; ptr.y = e.clientY; ptr.scene = view.contains(t);
+    ptr.on = ptr.scene || e.pointerType === 'mouse' && !t.closest(SOLID);
     if(e.pointerType === 'mouse'){ look.tx = ptr.x/W*2 - 1; look.ty = ptr.y/Hh*2 - 1; }
-    if(down){ down.moved = Math.max(down.moved, Math.hypot(ptr.x - down.x, ptr.y - down.y)); if(down.moved > 6 && e.pointerType === 'mouse') look.yaw = clamp(down.yaw - (ptr.x - down.x)*.004, -.9, .9); }
+    if(down){ down.moved = Math.max(down.moved, Math.hypot(ptr.x - down.x, ptr.y - down.y)); if(down.moved > 6 && down.scene && e.pointerType === 'mouse') look.yaw = clamp(down.yaw - (ptr.x - down.x)*.004, -.9, .9); }
+  }, { passive: true });
+  addEventListener('pointerdown', e => {
+    const t = e.target.closest ? e.target : d.body; if(t.closest(SOLID)){ down = null; return; }
+    down = { x: e.clientX, y: e.clientY, yaw: look.yaw, moved: 0, scene: view.contains(t) }; ptr.x = e.clientX; ptr.y = e.clientY; ptr.scene = down.scene; ptr.on = down.scene || e.pointerType === 'mouse';
   });
-  canvas.addEventListener('pointerdown', e => { const [x, y] = local(e); down = { x, y, yaw: look.yaw, moved: 0 }; ptr.x = x; ptr.y = y; ptr.on = true; });
-  addEventListener('pointerup', e => { if(down && down.moved <= 6 && e.target === canvas && M){ const p = pick(ptr.x, ptr.y); if(p) rings.push({ x: p[0], z: p[1], age: 0 }); } down = null; if(e.pointerType !== 'mouse') ptr.on = false; });
-  ['pointerleave', 'pointercancel'].forEach(n => canvas.addEventListener(n, () => { ptr.on = false; if(n === 'pointercancel') down = null; }));
+  addEventListener('pointerup', e => { if(down && down.moved <= 6 && M && shown > .3){ const p = pick(e.clientX, e.clientY); if(p) rings.push({ x: p[0], z: p[1], age: 0 }); } down = null; if(e.pointerType !== 'mouse') ptr.on = false; });
+  addEventListener('pointercancel', () => { ptr.on = false; down = null; }); html.addEventListener('mouseleave', () => { ptr.on = false; });
 
-  /* Scroll hands over where we are: camera 0 to 2, how much of each scene and of the two lines is drawn */
-  const goal = { cam: 0, s: [0, 0, 0], l: [0, 0] }, now_ = { cam: 0, s: [0, 0, 0], l: [0, 0] };
-  let visible = false, T = 0, order = 0, wait = .4, nextReq = 0, quality = 1, slow = 0;
+  /* Scroll says where we are: which stop, how much of each scene and of the lines is drawn, where the hero ends */
+  const goal = { u: -2, s: [0, 0, 0], l: [0, 0], hero: 1 }, now_ = { u: -2, s: [0, 0, 0], l: [0, 0] };
+  let tipAt = null, shown = 0, veil = 0, T = 0, order = 0, wait = .4, nextReq = 0, quality = 1, slow = 0, drawn = '';
   function resize(){
-    const r = view.getBoundingClientRect(), k = Math.min(1.6, DPR())*quality; if(!r.width) return;
-    W = r.width; Hh = r.height; const w = Math.round(W*k), h = Math.round(Hh*k);
+    W = canvas.offsetWidth || innerWidth; Hh = canvas.offsetHeight || innerHeight; const s = Math.min(1.6, DPR(), Math.sqrt(5e6/(W*Hh)))*quality, w = Math.round(W*s), h = Math.round(Hh*s);
     if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
-    [L.query, L.embed, L.context, L.agent, L.api, L.infer, L.reply, L.trace, ...L.tools].forEach(l => { l.w = 0; });
+    labels.forEach(l => { l.w = 0; }); drawn = '';
   }
   function frame(ms){
-    if(!visible || !alive) return;
+    if(!alive) return; build();
+    const dt = Math.min(.05, ms/1000), f = dt*60, e = reduce ? 1 : 1 - Math.exp(-dt*7), before = now_.u; T += dt;
+    if(goal.hero >= .97 && shown < .001){ now_.u = goal.u; hide(labels); return; }   // nothing but the hero on screen
     if(ms > 27 && ms < 200){ if(++slow > 40 && quality > .55){ quality *= .82; slow = 0; resize(); } } else slow = Math.max(0, slow - .5);
-    const dt = Math.min(.05, ms/1000), f = dt*60, e = reduce ? 1 : 1 - Math.exp(-dt*7); T += dt;
-    now_.cam = mix(now_.cam, goal.cam, e); goal.s.forEach((v, i) => { now_.s[i] = mix(now_.s[i], v, e); }); goal.l.forEach((v, i) => { now_.l[i] = mix(now_.l[i], v, e); });
+    now_.u = mix(now_.u, goal.u, e); goal.s.forEach((v, i) => { now_.s[i] = mix(now_.s[i], v, e); }); goal.l.forEach((v, i) => { now_.l[i] = mix(now_.l[i], v, e); });
+    // a jump across the page (a menu link) is a blink, not a flight
+    const speed = reduce ? Math.abs(goal.u - before) > .6 ? 99 : 0 : Math.abs(now_.u - before)/Math.max(dt, .001); veil = mix(veil, smooth(2.4, 6, speed), 1 - Math.exp(-dt*(speed > 2.4 ? 16 : 4))); if(reduce && speed) veil = 1;
+    shown = smooth(.97, .45, goal.hero);
     if(!reduce){ look.px = mix(look.px, look.tx, .06*f); look.py = mix(look.py, look.ty, .06*f); }
     if(!down) look.yaw *= Math.exp(-dt*.7);
-    setCamera(now_.cam); stepField(f); np = 0;
-    const near = [0, 1, 2].map(i => clamp01(1.35 - Math.abs(now_.cam - i)*1.9)), [s0, s1, s2] = now_.s, aimed = ptr.on && near[0] > .5 && s0 > .4 ? aim(ptr.x, ptr.y) : null, hitPoint = ptr.on && !aimed ? pick(ptr.x, ptr.y) : null;
+    setCamera(now_.u); follow(cam.x); np = 0;
+    const u = now_.u, near = [0, 1, 2].map(i => clamp01(i === 0 && u < 0 ? 1.2 + u*3 : i === 2 && u > 2 ? 1.2 - (u - 2)*3.4 : 1.35 - Math.abs(u - i)*1.9)), [s0, s1, s2] = now_.s, live = near.some(a => a > 0);
+    const aimed = ptr.on && ptr.scene && near[0] > .5 && s0 > .4 ? aim(ptr.x, ptr.y) : null, hitPoint = ptr.on && !aimed ? pick(ptr.x, ptr.y) : null;
     const on = (s, a) => smooth(a, a + .16, s);
     if(hitPoint) heat(hitPoint[0], hitPoint[1], .85, .02*f);
+    if(live) viewTop = view.getBoundingClientRect().top;
 
     // the line, and the packet that rides its tip while you scroll
-    lines.forEach((line, i) => { const n = now_.l[i]*(line.length - 1);
-      line.forEach(([x, z], k) => { if(k <= n) put([x, ground(x, z) + .035, z], EMBER, .85, .045); });
+    lines.forEach((line, i) => { const n = now_.l[i]*(line.length - 1); if(Math.abs(cam.x - line[65][0]) > 22) return;
+      line.forEach(([x, z], j) => { if(j <= n) put([x, ground(x, z) + .035, z], EMBER, .85, .045); });
       if(n > 1 && n < line.length - 2){ const [x, z] = line[Math.round(n)]; ball([x, ground(x, z) + .1, z], EMBER, 1, .15); heat(x, z, .7, .06*f); } });
+    if(cam.tip > 9.4){ // past Ship it runs ahead of the camera, down the valley and up the summit
+      for(let x = Math.max(9.3, cam.x - 14, cam.tip - 34); x < Math.min(cam.tip, cam.x + 16); x += .075){ const z = path(x); put([x, ground(x, z) + .035, z], EMBER, .85*smooth(0, 10, x - cam.tip + 34), .045); }
+      const z = path(cam.tip), p = [cam.tip, ground(cam.tip, z) + .1, z], x = project(p)[0]/W, q = mix(cam.q[2], cam.q[3], smooth(cam.q[0], cam.q[1], x)); tipAt = [x, project(p)[1]/Hh];
+      ball(p, EMBER, 1, .15); heat(cam.tip, z, .75, .032*f*(1 - q));   // it glows less where there is text
+    }
 
     if(near[0] > 0){ // Ground: the five nearest notes, for real, wherever the query is
-      const a = near[0], shown = on(s0, .45)*a, E = top(N.embed), C = top(N.context);
+      const a = near[0], seen = on(s0, .45)*a, E = top(N.embed), C = top(N.context);
       const to = aimed || [CX[0] + .1 + Math.cos(T*.55)*1.25, 1.05 + Math.sin(T*.4)*.12, Math.sin(T*.83)], q = reduce ? 1 : 1 - Math.exp(-dt*(aimed ? 11 : 5));
-      for(let k = 0; k < 3; k++) query[k] = mix(query[k], to[k], q);
+      for(let n = 0; n < 3; n++) query[n] = mix(query[n], to[n], q);
       const best = nearest(query), hot = new Set(best.map(b => b[1]));
       pole(N.embed, SLATE, on(s0, .1)*a); pole(N.context, SLATE, on(s0, .78)*a);
       wire(E, query, .35, EMBER, .8*a, smooth(.2, .5, s0), 54, .022);
-      notes.forEach((n, i) => { const h = hot.has(i), p = [n[0], n[1] + (reduce ? 0 : Math.sin(T*1.1 + i)*.02), n[2]]; h ? ball(p, CYAN, shown, .13, .38) : put(p, DEEP, shown*.95, .078, 1); });
-      best.forEach(([, i], k) => { wire(query, notes[i], 0, CYAN, .9*shown, smooth(.55, .75, s0), 34, .024); wire(notes[i], C, .3, CYAN, .28*a, smooth(.72, .95, s0), 44, .015);
-        if(s0 > .9) put(arc(notes[i], C, (T*.55 + k*.2) % 1, .3), CYAN, .95*a, .05); });
+      notes.forEach((n, i) => { const h = hot.has(i), p = [n[0], n[1] + (reduce ? 0 : Math.sin(T*1.1 + i)*.02), n[2]]; h ? ball(p, CYAN, seen, .13, .38) : put(p, DEEP, seen*.95, .078, 1); });
+      best.forEach(([, i], n) => { wire(query, notes[i], 0, CYAN, .9*seen, smooth(.55, .75, s0), 34, .024); wire(notes[i], C, .3, CYAN, .28*a, smooth(.72, .95, s0), 44, .015);
+        if(s0 > .9) put(arc(notes[i], C, (T*.55 + n*.2) % 1, .3), CYAN, .95*a, .05); });
       if(s0 > .4){ ball(query, EMBER, a*on(s0, .4), .2, .6); heat(query[0], query[2], .95, .034*f*a); }
       place(L.query, query, a*on(s0, .4), 42); place(L.embed, E, a*on(s0, .1)); place(L.context, C, a*on(s0, .78));
-    } else [L.query, L.embed, L.context].forEach(l => { l.el.style.visibility = 'hidden'; });
+    } else hide([L.query, L.embed, L.context]);
 
     if(near[1] > 0){ // Orchestrate: every call leaves the agent, reaches a tool, comes back with a result
       const a = near[1], G = top(N.agent), on1 = i => on(s1, .25 + i*.14)*a;
@@ -1667,10 +1750,10 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF;vec3 c=vC.rgb
         ball(arc(G, top(n), smooth(0, 1, t), .5), back ? CYAN : EMBER, a, .16);
         if(was < 1 && c.t >= 1){ heat(n.x, n.z, 1.15, .95); L.tools[c.to].until = T + .6; }
       }
-      for(let k = calls.length; k--;) if(calls[k].t >= 2.12) calls.splice(k, 1);
+      for(let n = calls.length; n--;) if(calls[n].t >= 2.12) calls.splice(n, 1);
       heat(N.agent.x, N.agent.z, .9, .022*f*on(s1, .05)*a);
       place(L.agent, G, a*on(s1, .05)); L.tools.forEach((l, i) => { place(l, top(N.tools[i][1]), on1(i)); l.el.classList.toggle('lit', (l.until || 0) > T); });
-    } else [L.agent, ...L.tools].forEach(l => { l.el.style.visibility = 'hidden'; });
+    } else hide([L.agent, ...L.tools]);
 
     if(near[2] > 0){ // Ship: requests run through inference; each one adds heat and leaves a trace
       const a = near[2], I = top(N.api), G = top(N.infer), R = top(N.reply), D = top(N.trace);
@@ -1683,40 +1766,61 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF;vec3 c=vC.rgb
         if(was < 1 && r.t >= 1){ heat(N.infer.x, N.infer.z, 1.25, .34); bars.shift(); bars.push(clamp(.74 - .42*r.v + (r.burst ? .26 : 0) + Math.random()*.2, .1, 1)); }
         if(r.t > 1 && r.t < 1.6) put(arc(G, D, (r.t - 1)/.6, .1), CYAN, a, .07, 1);
       }
-      for(let k = reqs.length; k--;) if(reqs[k].t >= 2) reqs.splice(k, 1);
-      if(s2 > .8) bars.forEach((v, i) => { const x = D[0] - 1.06 + i*.085, z = N.trace.z + .5, y = ground(x, z) + .04; for(let k = 0; k < v*14; k++) put([x, y + k*.036, z], i > 23 ? EMBER : CYAN, a*on(s2, .8)*(.3 + .6*i/26), .034); });
+      for(let n = reqs.length; n--;) if(reqs[n].t >= 2) reqs.splice(n, 1);
+      if(s2 > .8) bars.forEach((v, i) => { const x = D[0] - 1.06 + i*.085, z = N.trace.z + .5, y = ground(x, z) + .04; for(let n = 0; n < v*14; n++) put([x, y + n*.036, z], i > 23 ? EMBER : CYAN, a*on(s2, .8)*(.3 + .6*i/26), .034); });
       place(L.api, I, a*on(s2, .05)); place(L.infer, G, a*on(s2, .3)); place(L.reply, R, a*on(s2, .6)); place(L.trace, D, a*on(s2, .75));
-    } else [L.api, L.infer, L.reply, L.trace].forEach(l => { l.el.style.visibility = 'hidden'; });
+    } else hide([L.api, L.infer, L.reply, L.trace]);
 
+    stepField(f);
+    // when nothing on screen has changed, the last picture stays
+    const still = `${M.reduce((s, v) => s + v.toFixed(3), '')}${shown.toFixed(2)}${veil.toFixed(2)}${goal.hero.toFixed(2)}`; if(!live && !stirred && still === drawn) return; drawn = still; stirred = 0;
     for(let i = 0; i < A.length; i++){ const v = (A[i] + .9)*121.4; bytes[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
-    const fog = .058*7.1/Math.max(7.1, Math.hypot(eye[0] - fwd[0], eye[2] - .2) || 7.1);
+    const fog = .058*7.1/Math.max(7.1, Math.hypot(eye[0] - cam.x, eye[2] - cam.z)), dim = 1 - shown*(1 - veil*.85), n = isNarrow();
+    const across = cam.q, downBy = n ? [.40, .52, .74*cam.half, 0] : [.86, 1, .35, 0], topBy = [Math.max(0, goal.hero), goal.hero > 0 ? .3 : .17, dim];
+    const shared = u => { g.uniformMatrix4fv(u.uM, false, M); g.uniform3fv(u.uCam, eye); g.uniform1f(u.uFog, fog); g.uniform4fv(u.uAcross, across); g.uniform4fv(u.uDown, downBy); g.uniform3fv(u.uTop, topBy); g.uniform2f(u.uRes, canvas.width, canvas.height); };
     g.viewport(0, 0, canvas.width, canvas.height); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     g.disable(g.BLEND); g.useProgram(relief); g.bindTexture(g.TEXTURE_2D, tex); g.texImage2D(g.TEXTURE_2D, 0, g.LUMINANCE, AC, AR, 0, g.LUMINANCE, g.UNSIGNED_BYTE, bytes);
-    g.uniformMatrix4fv(uR.uM, false, M); g.uniform1i(uR.uA, 0); g.uniform4f(uR.uBox, X0 - CELL/2, Z0 - WZ/(AR - 1)/2, 1/(WX + CELL), 1/(WZ + WZ/(AR - 1))); g.uniform3fv(uR.uCam, eye); g.uniform1f(uR.uPitch, .105); g.uniform1f(uR.uFog, fog);
-    attr(relief, 'aP', bMesh, 3, 20, 0); attr(relief, 'aN', bMesh, 2, 20, 12); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bIndex); g.drawElements(g.TRIANGLES, index.length, g.UNSIGNED_SHORT, 0);
-    g.enable(g.BLEND); g.depthMask(false); g.useProgram(points); g.uniformMatrix4fv(uP.uM, false, M); g.uniform1f(uP.uPx, canvas.height/TAN/2); g.uniform1f(uP.uFog, fog); g.uniform3fv(uP.uCam, eye);
+    shared(uR); g.uniform1i(uR.uA, 0); g.uniform4f(uR.uBox, X0 + (wx - .5)*CELL, Z0 - .5*CELL, 1/(AC*CELL), 1/(AR*CELL)); g.uniform1f(uR.uRise, cam.rise);
+    const sun = cam.yaw*smooth(2.2, 3.2, u); g.uniform3f(uR.uSun, .62*Math.cos(sun) - .48*Math.sin(sun), .62, -.62*Math.sin(sun) - .48*Math.cos(sun));   // past the pipeline the light turns with the camera
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bIndex);
+    for(let i = 0; i < PARTS; i++) if(inView(parts[i] || { x0: X0 + i*PN*STEP, x1: X0 + (i + 1)*PN*STEP, hi: 6 })){ const b = part(i).b; attr(relief, 'aP', b, 3, 20, 0); attr(relief, 'aN', b, 2, 20, 12); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bIndex); g.drawElements(g.TRIANGLES, index.length, g.UNSIGNED_SHORT, 0); }
+    g.enable(g.BLEND); g.depthMask(false); g.useProgram(points); shared(uP); g.uniform1f(uP.uPx, canvas.height*k/TAN/2); g.uniform1f(uP.uShy, mix(1, 2.6, smooth(2.1, 2.9, u)));   // past the pipeline the line steps back behind text
     g.bindBuffer(g.ARRAY_BUFFER, bPts); g.bufferSubData(g.ARRAY_BUFFER, 0, pts.subarray(0, np*9));
-    attr(points, 'aP', bPts, 3, 36, 0); attr(points, 'aC', bPts, 4, 36, 12); attr(points, 'aS', bPts, 2, 36, 28); g.drawArrays(g.POINTS, 0, np); g.depthMask(true);
+    attr(points, 'aP', bPts, 3, 36, 0); attr(points, 'aC', bPts, 4, 36, 12); attr(points, 'aS', bPts, 2, 36, 28); g.drawArrays(g.POINTS, 0, np); g.depthMask(true); draws++;
   }
-  resize(); addEventListener('resize', resize); if(d.fonts) d.fonts.ready.then(resize);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '10% 0px' }).observe(view);
+  let draws = 0; resize(); addEventListener('resize', resize); d.addEventListener('visibilitychange', () => { drawn = ''; }); if(d.fonts) d.fonts.ready.then(resize);
   let last = performance.now(); every(now => { const ms = now - last; last = now; frame(ms); });
-  return { at(cam, s, l){ goal.cam = cam; goal.s = s; goal.l = l; }, stats: () => ({ np, quality, cam: now_.cam, calls: calls.length, reqs: reqs.length, query: [...query] }) };
+  return { at: o => Object.assign(goal, o), stats: () => ({ np, quality, cam: now_.u, calls: calls.length, reqs: reqs.length, query: [...query], draws, left: todo.length, eye: [...(eye || [])], veil, tipAt }) };
 }
 
-let sys = makeSystem(() => { sys = null; html.classList.add('flat'); updatePipeline(); });
-html.classList.toggle('flat', !sys);
+let terrain = makeTerrain(() => { terrain = null; html.classList.add('flat'); updatePipeline(); });
+html.classList.toggle('flat', !terrain);
+const heroEl = $('.hero'), introEl = $('.intro'), stageText = $('.stage-text', pipe), sceneEl = $('#sysView'), [askEl, workEl, projectsEl, stackEl, contactEl] = ['#ask', '#work', '#projects', '#stack', '#contact'].map(s => $(s));
+/* The camera's place on its way, as one number: -2 the hero's flat field, 0 to 2 the three stages, 3 Ask,
+   4 to 5 Work, 6 to 7 Projects, 8 Stack, 9 Contact. Every mark is the scrolling left until that place is reached. */
+function placeOnPath(vh){
+  const top = el => el.getBoundingClientRect().top, end = el => el.getBoundingClientRect().bottom - vh;
+  const marks = [[top(introEl) - vh*.9, -2], [top(pipe) - vh*.95, -1], [top(pipe), 0], [end(pipe), 2], [top(askEl), 3], [end(askEl), 3.15], [top(workEl), 4], [end(workEl), 5], [top(projectsEl), 6], [end(projectsEl), 7], [top(stackEl), 8], [end(stackEl), 8.25], [Math.min(top(contactEl) - vh*.06, html.scrollHeight - vh - scrollY), 9]];
+  for(let i = 1; i < marks.length; i++) marks[i][0] = Math.max(marks[i][0], marks[i - 1][0] + 1);
+  const i = marks.findIndex(m => m[0] > 0); if(i < 0) return 9; if(!i) return -2;
+  const [a, b] = [marks[i - 1], marks[i]]; return a[1] + (b[1] - a[1])*(-a[0])/(b[0] - a[0]);
+}
+// with reduced motion the camera does not fly: every section has one still view, and changes in the dark
+const settle = u => { if(!reduce) return u; const s = Math.round(u); return s === 5 ? 4 : s === 7 ? 6 : s; };
 function updatePipeline(){
-  const vh = innerHeight, r = pipe.getBoundingClientRect(), p = clamp01(-r.top/(r.height - vh));
+  const vh = innerHeight, r = pipe.getBoundingClientRect(), p = clamp01(-r.top/(r.height - vh)), hero = clamp01(heroEl.getBoundingClientRect().bottom/vh), inside = r.top <= 0 && r.bottom >= vh;
   if(isNarrow()){
     stages.forEach(el => el.classList.add('on')); currentStage = -1;
-    if(sys){ const e = stages.map(el => clamp01((vh*.99 - el.getBoundingClientRect().top)/(vh*.4))); sys.at(easeIO(e[1]) + easeIO(e[2]), [clamp01((vh*.8 - r.top)/(vh*.8)), e[1], e[2]], [e[1], e[2]]); }
-    else { [0, 1, 2].forEach(k => drawGroup(k, 1)); cloud.style.opacity = 1; clines.forEach(l => l.classList.add('on')); packet.setAttribute('opacity', 0); }
+    if(terrain){
+      const e = stages.map(el => clamp01((vh*.99 - el.getBoundingClientRect().top)/(vh*.4)));
+      stageText.style.setProperty('--cut', Math.max(-60, sceneEl.getBoundingClientRect().bottom - stageText.getBoundingClientRect().top - 14).toFixed(0) + 'px');
+      terrain.at({ hero, u: settle(inside ? easeIO(e[1]) + easeIO(e[2]) : placeOnPath(vh)), s: [clamp01((vh*.3 - r.top)/(vh*.6)), e[1], e[2]], l: [e[1], e[2]] });
+    } else { [0, 1, 2].forEach(k => drawGroup(k, 1)); cloud.style.opacity = 1; clines.forEach(l => l.classList.add('on')); packet.setAttribute('opacity', 0); }
     return;
   }
-  if(sys){
+  if(terrain){
     const along = (a, b) => clamp01((p - a)/(b - a));
-    sys.at(easeIO(along(.28, .42)) + easeIO(along(.60, .74)), [clamp01((vh*.5 - r.top)/(vh*.95)), along(.36, .48), along(.68, .80)], [along(.27, .41), along(.59, .73)]);
+    terrain.at({ hero, u: settle(inside ? easeIO(along(.28, .42)) + easeIO(along(.60, .74)) : placeOnPath(vh)), s: [clamp01((vh*.25 - r.top)/(vh*.7)), along(.36, .48), along(.68, .80)], l: [along(.27, .41), along(.59, .73)] });
     setStage(p < .35 ? 0 : p < .67 ? 1 : 2); return;
   }
   const s0 = Math.min(1, p/.3), s1 = clamp01((p - .36)/.26), s2 = clamp01((p - .68)/.26);
@@ -1748,11 +1852,11 @@ function focusCards(){
   const mid = innerWidth/2;
   cards.forEach(c => {
     const r = c.getBoundingClientRect(), k = Math.min(1, Math.abs(r.left + r.width/2 - mid)/innerWidth);
-    c.style.scale = (1 - k*.1).toFixed(3); c.style.opacity = (1 - k*.7).toFixed(3);
+    c.style.scale = (1 - k*.1).toFixed(3); c.style.setProperty('--fade', (k*.7).toFixed(3));
   });
 }
 function updateRail(){
-  if(isNarrow()){ cards.forEach(c => { c.style.scale = ''; c.style.opacity = ''; }); return; }
+  if(isNarrow()){ cards.forEach(c => { c.style.scale = ''; c.style.removeProperty('--fade'); }); return; }
   const r = railOuter.getBoundingClientRect(), p = clamp01(-r.top/(r.height - innerHeight));
   railX = -p*(rail.scrollWidth - innerWidth + 40); applyRail();
   if(!reduce) focusCards();
