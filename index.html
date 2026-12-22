@@ -183,21 +183,38 @@ section{position:relative}
 .intro .facts div span{display:block;margin-top:10px;color:var(--ink-3);font-size:14px;max-width:26ch}
 @media (max-width:760px){.intro{padding:110px 0 80px}.intro .facts{grid-template-columns:1fr;gap:28px}}
 
-/* ---------- Pipeline (pinned scroll sequence) ---------- */
-.pipeline{height:340vh}
-.pipeline .pin{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;overflow:hidden}
-.pipeline .stage-text{position:relative;min-height:300px}
-.pipeline .stage{position:absolute;inset:0;opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .6s var(--ease);pointer-events:none}
+/* ---------- Pipeline (pinned scroll sequence over the field in relief) ---------- */
+.pipeline{height:390vh}
+.pipeline .pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.pipeline .pin-grid{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;pointer-events:none}
+.pipeline .stage-text{position:relative;min-height:470px}
+.pipeline .stage-title{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.2;color:var(--ink-2);margin-bottom:22px}
+.pipeline .stage{position:absolute;inset:96px 0 auto;opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .6s var(--ease);pointer-events:none}
 .pipeline .stage.on{opacity:1;transform:none;pointer-events:auto}
 .pipeline .stage h3{font-family:var(--display);font-weight:300;font-size:clamp(40px,5.5vw,76px);line-height:1;letter-spacing:-.02em;margin-bottom:22px}
 .pipeline .stage p{color:var(--ink-2);max-width:44ch;font-size:clamp(16px,1.25vw,19px)}
 .pipeline .stage ul{margin-top:26px;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 .pipeline .stage li{font-size:13px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:99px;color:var(--ink-2)}
-.pipeline .stage-idx{display:flex;gap:14px;margin-bottom:34px;align-items:center}
+.pipeline .stage .tip{max-width:62ch;margin-top:28px;font-size:14px;color:var(--ink)}
+.pipeline .stage .tip i{display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--hot);box-shadow:0 0 12px var(--hot);vertical-align:middle}
+.pipeline .stage-idx{display:flex;gap:14px;align-items:center}
 .pipeline .stage-idx i{height:2px;width:36px;background:var(--line-strong);transition:background .4s,width .4s var(--ease)}
 .pipeline .stage-idx i.on{background:var(--hot);width:64px}
 .pipeline .stage-idx i.done{background:var(--ink-2)}
-.pipeline .viz{position:relative;height:min(70vh,560px)}
+/* the scene */
+.sys-view{position:absolute;inset:0}
+.sys-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.sys-view::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,var(--bg) 0,rgba(15,21,33,0) 17%,rgba(15,21,33,0) 80%,var(--bg) 100%),
+  linear-gradient(90deg,var(--bg) 8%,rgba(15,21,33,.93) 36%,rgba(15,21,33,.55) 46%,rgba(15,21,33,0) 60%)}
+.sys-labels{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.sys-label{position:absolute;left:0;top:0;white-space:nowrap;font:500 14.5px/1 var(--sans);color:var(--ink);padding:11px 15px;border-radius:8px;border:1px solid var(--line-strong);background:var(--bg-3);opacity:0;visibility:hidden}
+.sys-label.hot,.sys-label.lit,button.sys-label:hover,button.sys-label:active{border-color:var(--hot);background:linear-gradient(var(--hot-soft),var(--hot-soft)),var(--bg-3)}
+.sys-label.small{font-size:13px;padding:7px 11px}
+button.sys-label{pointer-events:auto;padding:14px 17px;transition:border-color .25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* flat diagram: only used where WebGL is missing */
+.pipeline .viz{display:none;position:relative;height:min(70vh,560px)}
+.flat .pipeline .viz{display:block}.flat .sys-view,.flat .pipeline .tip{display:none}
 .pipeline .viz svg{width:100%;height:100%;overflow:visible}
 .pipe-node{fill:var(--bg-3);stroke:var(--line-strong);stroke-width:1.2}
 .pipe-node.hot{stroke:var(--hot);fill:var(--hot-soft)}
@@ -211,13 +228,30 @@ section{position:relative}
 .cdot.q{fill:var(--hot);opacity:1;filter:drop-shadow(0 0 6px rgba(240,166,74,.9))}
 .cline{stroke:var(--cold);stroke-width:1;opacity:0;transition:opacity .4s}
 .cline.on{opacity:.8}
+@media (max-width:1180px){.pipeline .pin-grid{grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:24px}}
+@media (min-width:901px) and (max-height:700px){
+  .pipeline .stage-title{margin-bottom:16px}
+  .pipeline .stage{inset:76px 0 auto}
+  .pipeline .stage h3{font-size:clamp(36px,4.4vw,58px);margin-bottom:14px}
+  .pipeline .stage ul{margin-top:18px}
+  .pipeline .stage .tip{margin-top:18px}
+}
 @media (max-width:900px){
+  /* the scene sticks to the top and the three stages scroll underneath it */
   .pipeline{height:auto}
-  .pipeline .pin{position:relative;height:auto;grid-template-columns:1fr;padding:80px 0;gap:36px}
+  .pipeline .pin{position:relative;height:auto;overflow:visible}
+  .sys-view{position:sticky;top:0;height:50vh;height:50svh;z-index:3;background:var(--bg)}
+  .sys-view::after{background:linear-gradient(180deg,var(--bg) 0,rgba(15,21,33,0) 20%,rgba(15,21,33,0) 84%,var(--bg) 100%)}
+  .pipeline .pin-grid{display:block;height:auto;padding-top:34px;padding-bottom:40px}
   .pipeline .stage-text{min-height:0}
-  .pipeline .stage{position:relative;opacity:1;transform:none;pointer-events:auto;margin-bottom:56px}
+  .pipeline .stage-idx{display:none}
+  .pipeline .stage-title{margin-bottom:26px}
+  .pipeline .stage{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto;margin-bottom:24vh}
   .pipeline .stage:last-child{margin-bottom:0}
-  .pipeline .viz{height:52vw;order:-1}
+  .sys-label{font-size:13px;padding:9px 12px}
+  button.sys-label{padding:13px 13px}
+  .flat .pipeline .viz{height:52vw;margin-bottom:36px}
+  .flat .pipeline .stage{margin-bottom:48px}
 }
 
 /* ---------- Ask: scripted portfolio agent ---------- */
@@ -225,7 +259,17 @@ section{position:relative}
 .ask-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
 .ask-intro{position:sticky;top:120px}
 .ask-intro .lede{margin-top:26px}
-.ask-note{margin-top:22px;color:var(--ink-3);font-size:14px;max-width:44ch;padding-left:14px;border-left:1px solid var(--line-strong)}
+@media (min-width:901px){.console{position:sticky;top:100px}}
+.ask-map{position:relative;margin-top:28px}
+.ask-map canvas{display:block;width:100%;height:clamp(300px,26vw,360px);touch-action:pan-y}
+.map-tip{position:absolute;left:0;top:0;z-index:3;width:max-content;max-width:min(270px,80%);padding:10px 14px 11px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg-3);box-shadow:0 20px 40px -20px rgba(0,0,0,.8);font-size:13px;line-height:1.5;color:var(--ink-2);pointer-events:none;opacity:0;transition:opacity .2s}
+.map-tip.on{opacity:1}
+.map-tip b{display:block;margin-bottom:2px;color:var(--cold);font-weight:600}
+.srcs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:-4px;font-size:12.5px;color:var(--ink-3)}
+.srcs button{padding:6px 12px;border:1px solid var(--line-strong);border-radius:99px;color:var(--ink-2);font-variant-numeric:tabular-nums;transition:border-color .25s,color .25s}
+.srcs button:hover{border-color:var(--hot);color:var(--ink)}
+.srcs button em{margin-left:6px;font-style:normal;color:var(--cold)}
+.ask-note{margin-top:18px;color:var(--ink-3);font-size:14px;max-width:44ch;padding-left:14px;border-left:1px solid var(--line-strong)}
 .console{background:var(--bg-2);border:1px solid var(--line-strong);border-radius:14px;display:flex;flex-direction:column;height:min(640px,80vh);overflow:hidden;box-shadow:0 50px 90px -50px rgba(0,0,0,.7);transition:box-shadow .6s var(--ease)}
 .console.busy{box-shadow:0 50px 90px -50px rgba(0,0,0,.7),0 0 70px -24px rgba(240,166,74,.4)}
 .console-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-3)}
@@ -256,7 +300,17 @@ section{position:relative}
 .console-input button{padding:0 22px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;transition:background .25s,color .25s}
 .console-input button:hover:not(:disabled){background:var(--hot);color:#1a1206}
 .console-input button:disabled{opacity:.4}
-@media (max-width:900px){.ask{padding:100px 0}.ask-grid{grid-template-columns:1fr;gap:40px}.ask-intro{position:static}.console{height:580px}}
+@media (max-width:900px){
+  .ask{padding:100px 0}
+  .ask-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .ask-intro{display:contents}
+  .ask-map{margin-top:18px}
+  .console{height:520px;margin-top:22px}
+  .ask-note{order:1;margin-top:26px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+}
 
 /* ---------- Experience timeline ---------- */
 .experience{padding:140px 0 120px}
@@ -510,23 +564,32 @@ html.lenis{scroll-behavior:auto}
 
 <!-- ============================ PIPELINE ============================ -->
 <section class="pipeline" id="how" aria-label="How I build LLM systems: ground, orchestrate, ship">
-  <div class="pin wrap">
+  <div class="pin">
+    <div class="sys-view" id="sysView">
+      <canvas id="sysCanvas" aria-hidden="true"></canvas>
+      <div class="sys-labels" id="sysLabels"></div>
+    </div>
+    <div class="wrap pin-grid">
     <div class="stage-text">
+      <h2 class="stage-title">How I build an LLM system</h2>
       <div class="stage-idx" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="stage on" data-stage="0">
         <h3>Ground.</h3>
         <p>Every answer starts from something real. Retrieval over documents and live data, embeddings in a vector store, and context assembled so the model reasons over facts instead of guessing.</p>
         <ul><li>RAG</li><li>Embedding models</li><li>Vector stores (e.g. Chroma, FAISS)</li><li>Live data sources</li></ul>
+        <p class="tip"><i></i><span data-touch="Drag over the cloud. The five nearest notes light up: that is retrieval.">Move over the cloud. The five nearest notes light up: that is retrieval.</span></p>
       </div>
       <div class="stage" data-stage="1">
         <h3>Orchestrate.</h3>
         <p>Agents that plan, call tools and remember. Graph‑based orchestration where a router hands work to specialists — search, analysis, plotting, memory — and fine‑tuned open‑weight models do the reasoning.</p>
         <ul><li>Agent frameworks (e.g. LangGraph)</li><li>Tool calling</li><li>Multi‑agent</li><li>Fine‑tuning (LoRA)</li><li>Interpretability</li></ul>
+        <p class="tip"><i></i><span>Press a tool to send the agent there.</span></p>
       </div>
       <div class="stage" data-stage="2">
         <h3>Ship.</h3>
         <p>A model isn't done until it's serving. An inference server on‑prem or in the cloud — Ollama, vLLM, managed endpoints — behind an API in a container, with latency and GPU profiling, evals, and metrics and traces so the system stays honest after launch.</p>
         <ul><li>Inference serving (e.g. vLLM, Ollama)</li><li>APIs &amp; containers</li><li>Cloud (AWS, Azure)</li><li>Evals</li><li>Metrics &amp; tracing</li></ul>
+        <p class="tip"><i></i><span>Press API to send a burst of requests through.</span></p>
       </div>
     </div>
 
@@ -562,12 +625,13 @@ html.lenis{scroll-behavior:auto}
           <g class="pnode" data-t=".4"><rect class="pipe-node hot" x="245" y="390" width="110" height="40" rx="6"/><text class="pipe-label big" x="300" y="415" text-anchor="middle">Inference</text></g>
           <path class="draw" pathLength="1" d="M355,410 L450,410"/>
           <g class="pnode" data-t=".65"><rect class="pipe-node" x="450" y="390" width="110" height="40" rx="6"/><text class="pipe-label big" x="505" y="415" text-anchor="middle">Response</text></g>
-          <text class="pipe-mono pnode" data-t=".8" x="40" y="452">p95 latency 340 ms</text>
-          <text class="pipe-mono pnode" data-t=".9" x="245" y="452">evals passing</text>
+          <text class="pipe-mono pnode" data-t=".8" x="40" y="452">latency</text>
+          <text class="pipe-mono pnode" data-t=".9" x="245" y="452">evals</text>
           <text class="pipe-mono pnode" data-t="1" x="450" y="452">traces &amp; metrics</text>
         </g>
         <circle id="packet" r="4" fill="#F0A64A" opacity="0" style="filter:drop-shadow(0 0 6px rgba(240,166,74,.9))"/>
       </svg>
+    </div>
     </div>
   </div>
 </section>
@@ -578,7 +642,11 @@ html.lenis{scroll-behavior:auto}
     <div class="ask-intro">
       <h2 class="section-title" id="askTitle">Ask about <em>my work</em>.</h2>
       <p class="lede">A small agent that answers from my CV. Pick a question or type your own: it routes the question, retrieves the matching notes and streams the answer — the same shape as the systems above, just much smaller.</p>
-      <p class="ask-note">Runs entirely in your browser: keyword retrieval over my CV, with answers I wrote myself. No model call, and nothing you type leaves this page.</p>
+      <figure class="ask-map">
+        <canvas id="noteMap" role="img" aria-label="Map of every line the agent can use. The lines closest to your question light up as you type."></canvas>
+        <figcaption class="map-tip" id="mapTip" aria-hidden="true"></figcaption>
+      </figure>
+      <p class="ask-note">Each dot is one line from this page: <span data-touch="tap to read it, tap again to go there">hover to read it, click to go there</span>. Runs entirely in your browser, with BM25 retrieval and a few answers I wrote myself. No model call, and nothing you type leaves this page.</p>
     </div>
     <div class="console" id="console" role="region" aria-label="Portfolio agent">
       <div class="console-bar"><b>portfolio‑agent</b><span class="status"><i></i><span id="agentStatus">ready</span></span></div>
@@ -1210,7 +1278,7 @@ hero.addEventListener('pointerdown', e => {
 });
 new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe(hero);
 
-if(!fine){ const hint = $('#heroHint'); if(hint) hint.textContent = 'Drag to activate the field. Tap to send a pulse.'; }
+if(!fine){ $$('[data-touch]').forEach(el => { el.textContent = el.dataset.touch; }); const hint = $('#heroHint'); if(hint) hint.textContent = 'Drag to activate the field. Tap to send a pulse.'; }
 
 // The name: every letter's weight follows the field beneath it
 const chars = [];
@@ -1293,7 +1361,7 @@ function updateWords(){
   });
 }
 
-// pipeline: three groups drawn by scroll, with a packet riding the live path
+// pipeline, flat version: three groups drawn by scroll, with a packet riding the live path
 const pipe = $('.pipeline'), stages = $$('.pipeline .stage'), idxBars = $$('.stage-idx i');
 const groups = ['g0', 'g1', 'g2'].map(id => { const g = d.getElementById(id); return { paths: $$('.draw', g), nodes: $$('.pnode', g) }; });
 const packet = $('#packet');
@@ -1324,12 +1392,333 @@ function setStage(s){
   stages.forEach((el, i) => el.classList.toggle('on', i === s));
   idxBars.forEach((el, i) => { el.classList.toggle('on', i === s); el.classList.toggle('done', i < s); });
 }
-function updatePipeline(){
-  if(isNarrow()){
-    [0, 1, 2].forEach(k => drawGroup(k, 1)); cloud.style.opacity = 1; clines.forEach(l => l.classList.add('on'));
-    packet.setAttribute('opacity', 0); stages.forEach(el => el.classList.add('on')); currentStage = -1; return;
+/* ---------------------------------------------------------------
+   How I build: the hero's activation field again, this time in
+   relief. One pipeline runs across it from left to right: context
+   is gathered (Ground), an agent hands out work (Orchestrate),
+   requests are served (Ship). Scroll moves the camera along the
+   line and draws it. The pointer, the tools and the API button do
+   the rest, and wherever work happens the field heats up.
+   Returns null without WebGL; the flat SVG diagram then takes over,
+   and also if the graphics context is lost later on.
+---------------------------------------------------------------- */
+function makeSystem(onLost){
+  const canvas = $('#sysCanvas'), view = $('#sysView'), box = $('#sysLabels');
+  let g = null;
+  try{ g = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' }); }catch(err){ g = null; }
+  if(!g || !g.getExtension('OES_standard_derivatives')) return null;
+  const mix = (a, b, t) => a + (b - a)*t, smooth = (a, b, x) => { const t = clamp01((x - a)/(b - a)); return t*t*(3 - 2*t); };
+  const EMBER = [.941, .651, .29], CYAN = [.431, .816, .902], DEEP = [.27, .50, .58], INK = [.914, .929, .961], SLATE = [.44, .50, .61];
+
+  /* The relief: quiet ground under the three scenes, hills between and behind them */
+  const X0 = -15, Z0 = -9.5, WX = 30, WZ = 17, NX = 240, NZ = 136, CX = [-7.5, 0, 7.5];
+  const lattice = (i, j) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0)/4294967296; };
+  const noise = (x, z) => {
+    const i = Math.floor(x), j = Math.floor(z), f = x - i, k = z - j, u = f*f*f*(f*(f*6 - 15) + 10), v = k*k*k*(k*(k*6 - 15) + 10);
+    return mix(mix(lattice(i, j), lattice(i + 1, j), u), mix(lattice(i, j + 1), lattice(i + 1, j + 1), u), v);
+  };
+  const fbm = (x, z) => (noise(x, z) + .5*noise(x*2.03 + 17.3, z*2.03 + 5.1) + .22*noise(x*4.1 + 3.7, z*4.1 + 9.2))/1.72;
+  const shape = (x, z) => {
+    const r = Math.min(...CX.map(c => Math.hypot(x - c, z*.95 - .1))), open = smooth(1.3, 4.2, r);
+    return 2.5*Math.pow(fbm(x*.3 + 11.4, z*.3 + 4.2), 1.5)*(.2 + .8*open) + smooth(-3, -8.5, z)*1.5*fbm(x*.34 + 40, z*.3) - smooth(3.5, 7.5, z)*.5;
+  };
+  const H = new Float32Array((NX + 1)*(NZ + 1));
+  for(let j = 0; j <= NZ; j++) for(let i = 0; i <= NX; i++) H[j*(NX + 1) + i] = shape(X0 + i*WX/NX, Z0 + j*WZ/NZ);
+  const grid = (A, cols, rows, x, z) => {
+    const u = clamp((x - X0)/WX*(cols - 1), 0, cols - 1.001), v = clamp((z - Z0)/WZ*(rows - 1), 0, rows - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j*cols + i;
+    return mix(mix(A[k], A[k + 1], a), mix(A[k + cols], A[k + cols + 1], a), b);
+  };
+
+  /* The activation field, same idea as in the hero: heat spreads and fades, a click sends a cooling ring */
+  const AC = 120, AR = 68, CELL = WX/(AC - 1), LIFT = .34;
+  let A = new Float32Array(AC*AR), A2 = new Float32Array(AC*AR), rings = [];
+  const bytes = new Uint8Array(AC*AR);
+  const heat = (x, z, rad, amt) => {
+    const ci = (x - X0)/CELL, cj = (z - Z0)/WZ*(AR - 1), R = rad/CELL;
+    for(let j = Math.max(0, Math.floor(cj - R)); j <= Math.min(AR - 1, Math.ceil(cj + R)); j++)
+      for(let i = Math.max(0, Math.floor(ci - R)); i <= Math.min(AC - 1, Math.ceil(ci + R)); i++){
+        const q = ((i - ci)*(i - ci) + (j - cj)*(j - cj))/(R*R);
+        if(q < 1) A[j*AC + i] += amt*Math.exp(-q*2.4);
+      }
+  };
+  function stepField(f){
+    for(const r of rings){
+      r.age += f*16.67; const R = r.age*.0042, amp = .085*Math.max(0, 1 - r.age/1300)*f;
+      for(let j = 0; j < AR; j++) for(let i = 0; i < AC; i++){
+        const q = Math.hypot(X0 + i*CELL - r.x, Z0 + j*WZ/(AR - 1) - r.z) - R;
+        if(Math.abs(q) < .8) A[j*AC + i] -= amp*Math.exp(-q*q/.1);
+      }
+    }
+    rings = rings.filter(r => r.age < 1300);
+    const loss = Math.pow(.972, f);
+    for(let j = 0; j < AR; j++){
+      const o = j*AC, u = (j ? j - 1 : 0)*AC, b = (j < AR - 1 ? j + 1 : j)*AC;
+      for(let i = 0; i < AC; i++){
+        const v0 = A[o + i], v = (v0 + .16*((A[o + (i ? i - 1 : 0)] + A[o + (i < AC - 1 ? i + 1 : i)] + A[u + i] + A[b + i])*.25 - v0))*loss;
+        A2[o + i] = v < -.9 ? -.9 : v > 1.15 ? 1.15 : v;
+      }
+    }
+    [A, A2] = [A2, A];
   }
-  const r = pipe.getBoundingClientRect(), p = clamp01(-r.top/(r.height - innerHeight));
+  const ground = (x, z) => grid(H, NX + 1, NZ + 1, x, z) + LIFT*grid(A, AC, AR, x, z);
+
+  /* WebGL: the relief is a mesh drawn as a halftone, everything on it is points */
+  const VTF = g.getParameter(g.MAX_VERTEX_TEXTURE_IMAGE_UNITS) > 0;
+  const program = (vs, fs) => {
+    const p = g.createProgram();
+    for(const [type, src] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]){
+      const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s);
+      if(!g.getShaderParameter(s, g.COMPILE_STATUS)){ console.error(g.getShaderInfoLog(s)); return null; }
+      g.attachShader(p, s);
+    }
+    g.linkProgram(p);
+    return g.getProgramParameter(p, g.LINK_STATUS) ? p : null;
+  };
+  const relief = program(`attribute vec3 aP;attribute vec2 aN;uniform mat4 uM;uniform sampler2D uA;uniform vec4 uBox;varying vec3 vP;varying vec3 vN;
+void main(){vec3 p=aP;${VTF ? `p.y+=(texture2D(uA,(aP.xz-uBox.xy)*uBox.zw).r*2.1-.9)*${LIFT.toFixed(2)};` : ''}vP=p;vN=vec3(aN.x,1.,aN.y);gl_Position=uM*vec4(p,1.);}`,
+`#extension GL_OES_standard_derivatives:enable
+precision highp float;varying vec3 vP;varying vec3 vN;uniform sampler2D uA;uniform vec4 uBox;uniform vec3 uCam;uniform float uPitch,uFog;
+float act(vec2 p){return texture2D(uA,(p-uBox.xy)*uBox.zw).r*2.1-.9;}
+vec3 ramp(float t){
+  vec3 slate=vec3(.106,.137,.2);
+  if(t>=0.){float x=clamp(t/1.1,0.,1.);vec3 c=mix(slate,vec3(.47,.2,.09),smoothstep(0.,.3,x));c=mix(c,vec3(.941,.651,.29),smoothstep(.22,.7,x));return mix(c,vec3(1.,.9,.72),smoothstep(.72,1.,x));}
+  float x=clamp(-t/.8,0.,1.);vec3 c=mix(slate,vec3(.12,.33,.42),smoothstep(0.,.3,x));c=mix(c,vec3(.431,.816,.902),smoothstep(.25,.75,x));return mix(c,vec3(.84,.96,1.),smoothstep(.8,1.,x));
+}
+void main(){
+  vec3 bg=vec3(.059,.082,.129),n=normalize(vN);float d=length(vP-uCam);
+  float lit=pow(clamp(dot(n,normalize(vec3(.62,.62,-.48))),0.,1.),1.6);
+  vec2 q=vP.xz/uPitch,c=floor(q)+.5;float t=act(c*uPitch),a=abs(t),ts=act(vP.xz),as=min(abs(ts),1.2);
+  vec2 fw=fwidth(q);float w=max(fw.x,fw.y);
+  float r=.11+.20*lit+.24*smoothstep(.02,1.,a),m=1.-smoothstep(r-w*.75,r+w*.75,length(q-c));
+  m=mix(m,3.14*r*r,smoothstep(.3,.75,w));
+  vec3 col=bg+vec3(.030,.040,.060)*lit+ramp(ts)*pow(as,1.5)*.24;
+  vec3 dc=mix(mix(vec3(.15,.19,.27),vec3(.36,.45,.58),lit),ramp(t),smoothstep(0.,.35,a));
+  col=mix(col,dc,m*(.62+.38*smoothstep(0.,.6,a)));
+  float f=1.-exp(-pow(d*uFog,2.8));f=max(f,smoothstep(12.2,14.8,abs(vP.x)));f=max(f,smoothstep(-6.8,-9.3,vP.z));
+  gl_FragColor=vec4(mix(col,bg,f),1.);}`);
+  const points = program(`attribute vec3 aP;attribute vec4 aC;attribute vec2 aS;uniform mat4 uM;uniform float uPx,uFog;uniform vec3 uCam;varying vec4 vC;varying float vK,vF;
+void main(){gl_Position=uM*vec4(aP,1.);gl_PointSize=clamp(aS.x*uPx/gl_Position.w,1.5,240.);vC=aC;vK=aS.y;vF=exp(-pow(length(aP-uCam)*uFog,2.8));}`,
+`precision highp float;varying vec4 vC;varying float vK,vF;
+void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF;vec3 c=vC.rgb;
+  if(vK<.5){float a=smoothstep(1.,.65,r)*k;gl_FragColor=vec4(c*a,a);return;}
+  if(vK<1.5){if(r>1.)discard;float l=clamp(dot(vec3(p.x,-p.y,sqrt(1.-r*r)),normalize(vec3(.5,.75,.45))),0.,1.);c=c*(.62+.5*l)+.18*l*l*l;float a=smoothstep(1.,.9,r)*k;gl_FragColor=vec4(c*a,a);return;}
+  float a=exp(-r*r*4.5)*k*smoothstep(1.,.6,r);gl_FragColor=vec4(c*a,0.);}`);
+  if(!relief || !points) return null;
+  const names = (p, list) => Object.fromEntries(list.map(n => [n, g.getUniformLocation(p, n)]));
+  const uR = names(relief, ['uM', 'uA', 'uBox', 'uCam', 'uPitch', 'uFog']), uP = names(points, ['uM', 'uPx', 'uFog', 'uCam']);
+  const buffer = (type, data, use = g.STATIC_DRAW) => { const b = g.createBuffer(); g.bindBuffer(type, b); g.bufferData(type, data, use); return b; };
+  const mesh = new Float32Array((NX + 1)*(NZ + 1)*5), index = new Uint16Array(NX*NZ*6), dx = WX/NX, dz = WZ/NZ;
+  for(let j = 0, k = 0, m = 0; j <= NZ; j++) for(let i = 0; i <= NX; i++, k += 5){
+    const c = j*(NX + 1) + i, L = H[i ? c - 1 : c], Rr = H[i < NX ? c + 1 : c], U = H[j ? c - NX - 1 : c], Dn = H[j < NZ ? c + NX + 1 : c];
+    mesh[k] = X0 + i*dx; mesh[k + 1] = H[c]; mesh[k + 2] = Z0 + j*dz; mesh[k + 3] = (L - Rr)/(2*dx); mesh[k + 4] = (U - Dn)/(2*dz);
+    if(i < NX && j < NZ){ const n = NX + 1; index.set([c, c + n, c + 1, c + 1, c + n, c + n + 1], m); m += 6; }
+  }
+  const bMesh = buffer(g.ARRAY_BUFFER, mesh), bIndex = buffer(g.ELEMENT_ARRAY_BUFFER, index);
+  const MAX = 7000, pts = new Float32Array(MAX*9), bPts = buffer(g.ARRAY_BUFFER, pts, g.DYNAMIC_DRAW); let np = 0;
+  const attr = (p, name, b, size, stride, off) => { const l = g.getAttribLocation(p, name); if(l < 0) return; g.bindBuffer(g.ARRAY_BUFFER, b); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, size, g.FLOAT, false, stride, off); };
+  const tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tex); g.pixelStorei(g.UNPACK_ALIGNMENT, 1);
+  for(const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);
+  g.enable(g.DEPTH_TEST); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.clearColor(.059, .082, .129, 1);
+  let alive = true; canvas.addEventListener('webglcontextlost', () => { alive = false; onLost(); });
+  // kinds: 0 flat dot, 1 sphere, 2 glow
+  const put = (p, c, a, size, kind = 0) => {
+    if(np >= MAX || a < .01) return; const o = np++*9;
+    pts[o] = p[0]; pts[o + 1] = p[1]; pts[o + 2] = p[2]; pts[o + 3] = c[0]; pts[o + 4] = c[1]; pts[o + 5] = c[2]; pts[o + 6] = a; pts[o + 7] = size; pts[o + 8] = kind;
+  };
+  const ball = (p, c, a, size, halo = .8) => { put(p, c, a*halo, size*4.2, 2); put(p, c, a, size, 1); };
+
+  /* Camera */
+  const VIEW = [{ yaw: .24, pitch: .44, dist: 7.0 }, { yaw: -.24, pitch: .52, dist: 7.2 }, { yaw: .08, pitch: .42, dist: 7.0 }];
+  const TAN = Math.tan(.33); let M, eye, fwd, right, up, sx = 0, sy = 0, W = 1, Hh = 1;
+  const look = { yaw: 0, px: 0, py: 0, tx: 0, ty: 0 };
+  function setCamera(c){
+    const i = Math.min(1, Math.floor(c)), t = c - i, a = VIEW[i], b = VIEW[i + 1], fit = isNarrow() ? (W/Hh < .8 ? 1.42 : W/Hh < 1.15 ? 1.24 : 1.05) : Math.max(1, 1.64*Hh/W);
+    const yaw = mix(a.yaw, b.yaw, t) + look.yaw + look.px*.05, pitch = mix(a.pitch, b.pitch, t) + look.py*.02 + (isNarrow() && fit > 1.3 ? .1 : 0), dist = (mix(a.dist, b.dist, t) + Math.sin(t*Math.PI)*.9)*fit;
+    const x = mix(CX[i], CX[i + 1], t), y = .85, z = .2, cp = Math.cos(pitch), sp = Math.sin(pitch);
+    fwd = [-Math.sin(yaw)*cp, -sp, -Math.cos(yaw)*cp]; eye = [x - fwd[0]*dist, y - fwd[1]*dist, z - fwd[2]*dist];
+    right = [Math.cos(yaw), 0, -Math.sin(yaw)]; up = [right[1]*fwd[2] - right[2]*fwd[1], right[2]*fwd[0] - right[0]*fwd[2], right[0]*fwd[1] - right[1]*fwd[0]];
+    sx = isNarrow() ? 0 : .37; sy = isNarrow() ? -.04 : 0;
+    const F = 1/TAN, n = .2, r = 60, e = v => -(v[0]*eye[0] + v[1]*eye[1] + v[2]*eye[2]), dr = e(right), du = e(up), df = e(fwd), A1 = (r + n)/(n - r), B1 = 2*r*n/(n - r);
+    // clip = projection (with the off-centre shift sx, sy) times view, written out
+    const row = (s, v, o, shift) => [s*v[0] + shift*fwd[0], s*v[1] + shift*fwd[1], s*v[2] + shift*fwd[2], s*o + shift*df];
+    const X = row(F*Hh/W, right, dr, sx), Y = row(F, up, du, sy), Z = [-A1*fwd[0], -A1*fwd[1], -A1*fwd[2], -A1*df + B1], Q = [fwd[0], fwd[1], fwd[2], df];
+    M = new Float32Array([X[0], Y[0], Z[0], Q[0], X[1], Y[1], Z[1], Q[1], X[2], Y[2], Z[2], Q[2], X[3], Y[3], Z[3], Q[3]]);
+  }
+  const project = p => { const w = M[3]*p[0] + M[7]*p[1] + M[11]*p[2] + M[15]; return [((M[0]*p[0] + M[4]*p[1] + M[8]*p[2] + M[12])/w*.5 + .5)*W, (.5 - (M[1]*p[0] + M[5]*p[1] + M[9]*p[2] + M[13])/w*.5)*Hh, w]; };
+  const ray = (mx, my) => { const a = (mx/W*2 - 1 - sx)*TAN*W/Hh, b = (1 - my/Hh*2 - sy)*TAN; return [0, 1, 2].map(k => fwd[k] + right[k]*a + up[k]*b); };
+  function pick(mx, my){ // where the pointer touches the field
+    const r = ray(mx, my);
+    for(let t = 1, k = 0; k < 220; k++){ const x = eye[0] + r[0]*t, y = eye[1] + r[1]*t, z = eye[2] + r[2]*t, h = y - ground(x, z); if(h < .02) return Math.abs(x) < 14 && z > -8.5 && z < 7 ? [x, z] : null; t += Math.max(.03, h*.5); if(t > 30) return null; }
+    return null;
+  }
+
+  /* Nodes stand on the field; their labels are real buttons where they do something */
+  const node = (scene, x, z, h) => ({ x: CX[scene] + x, z, h });
+  const top = n => [n.x, ground(n.x, n.z) + n.h, n.z];
+  const N = {
+    embed: node(0, -1.3, 1.55, .8), context: node(0, 1.72, 1.0, .95),
+    agent: node(1, 0, -.1, 1.45), tools: [['Search', node(1, -1.7, -.7, .95)], ['Analyse', node(1, -1.35, 1.45, .7)], ['Plot', node(1, 1.75, -.75, .95)], ['Memory', node(1, .72, 1.8, .58)]],
+    api: node(2, -1.62, .3, .95), infer: node(2, 0, -.15, 1.35), reply: node(2, 1.8, .45, .9), trace: node(2, .05, 1.55, .5)
+  };
+  const label = (text, cls = '', click) => {
+    const el = d.createElement(click ? 'button' : 'span'); el.className = 'sys-label ' + cls; el.textContent = text;
+    if(click){ el.type = 'button'; el.addEventListener('click', click); }
+    box.appendChild(el); return { el, w: 0 };
+  };
+  const place = (l, p, a, lift = 0) => {
+    const q = project(p); if(!isNarrow()) a *= smooth(W*.36, W*.43, q[0]);   // never on top of the text
+    const on = a > .04 && q[2] > 0 && q[0] > -80 && q[0] < W + 80;
+    l.el.style.visibility = on ? 'visible' : 'hidden'; if(!on) return;
+    l.el.style.pointerEvents = a < .5 ? 'none' : '';
+    if(!l.w) l.w = l.el.offsetWidth;
+    const x = isNarrow() ? clamp(q[0], l.w/2 + 8, W - l.w/2 - 8) : q[0];
+    l.el.style.opacity = a.toFixed(2); l.el.style.transform = `translate(${x.toFixed(1)}px,${(q[1] - lift).toFixed(1)}px) translate(-50%,-50%)`;
+  };
+  const calls = [], reqs = [], bars = Array.from({ length: 26 }, (_, i) => .24 + .36*noise(i*.7, 3));
+  const L = {
+    query: label('Query', 'hot small'), embed: label('Embed'), context: label('Context'), agent: label('Agent', 'hot'),
+    tools: N.tools.map(([n], i) => label(n, '', () => calls.push({ to: i, t: 0 }))),
+    api: label('API', '', () => { for(let k = 0; k < 16; k++) reqs.push({ t: -k*.055 - Math.random()*.03, v: .8 + Math.random()*.5, burst: 1 }); }),
+    infer: label('Inference', 'hot'), reply: label('Response'), trace: label('Metrics and traces')
+  };
+  L.tools.forEach((l, i) => l.el.setAttribute('aria-label', `Send the agent to ${N.tools[i][0]}`)); L.api.el.setAttribute('aria-label', 'Send a burst of requests to the API');
+
+  const arc = (a, b, t, h) => [mix(a[0], b[0], t), mix(a[1], b[1], t) + Math.sin(t*Math.PI)*h, mix(a[2], b[2], t)];
+  const wire = (a, b, h, c, alpha, drawn = 1, n = 60, size = .02) => { for(let k = 1; k < n; k++) if(k/n <= drawn) put(arc(a, b, k/n, h), c, alpha, size); };
+  const pole = (n, c, a) => { const y = ground(n.x, n.z); for(let k = 0; k < 26; k++) put([n.x, y + (n.h - .12)*k/25, n.z], c, a*.5, .016); };
+  // the line between the scenes, laid on the field
+  const trunk = (a, b) => Array.from({ length: 130 }, (_, k) => { const t = k/129, s = t*t*(3 - 2*t); return [mix(a.x, b.x, t), mix(a.z, b.z, s) + Math.sin(t*Math.PI*2)*.5]; });
+  const lines = [trunk(N.context, N.agent), trunk(N.agent, N.infer)];
+  const rnd = seeded(21), notes = [];
+  for(let k = 0; k < 5; k++) for(let i = 0; i < 28; i++){
+    const j = () => (rnd() + rnd() + rnd() - 1.5)*.86, a = k*1.257 + .5, x = CX[0] + .1 + Math.cos(a)*1.2 + j(), z = .05 + Math.sin(a)*1.05 + j();
+    notes.push([x, .95 + ground(CX[0], 0) + j()*.62 + (k % 2)*.12, z]);
+  }
+  const query = [CX[0], 1.4, 0], nearest = p => notes.map((n, i) => [Math.hypot(n[0] - p[0], n[1] - p[1], n[2] - p[2]), i]).sort((a, b) => a[0] - b[0]).slice(0, 5);
+  function aim(mx, my){ // the query sits under the pointer, at the depth where the notes are
+    const r = ray(mx, my), mid = [CX[0] + .1, 1.1, .05], t0 = (mid[0] - eye[0])*r[0] + (mid[1] - eye[1])*r[1] + (mid[2] - eye[2])*r[2], len = r[0]*r[0] + r[1]*r[1] + r[2]*r[2];
+    let best = null, least = 1e9;
+    for(let k = -6; k <= 6; k++){
+      const t = t0/len + k*.3, p = [eye[0] + r[0]*t, eye[1] + r[1]*t, eye[2] + r[2]*t]; if(p[1] < ground(p[0], p[2]) + .2) continue;
+      const cost = nearest(p).reduce((s, n) => s + n[0], 0)/5 + Math.abs(k)*.02; if(cost < least){ least = cost; best = p; }
+    }
+    return best && Math.hypot(best[0] - mid[0], best[1] - mid[1], best[2] - mid[2]) < 2.7 ? best : null;
+  }
+
+  /* Input: hover or drag to steer, click to send a pulse */
+  const ptr = { x: 0, y: 0, on: false }; let down = null;
+  const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.addEventListener('pointermove', e => {
+    [ptr.x, ptr.y] = local(e); ptr.on = true;
+    if(e.pointerType === 'mouse'){ look.tx = ptr.x/W*2 - 1; look.ty = ptr.y/Hh*2 - 1; }
+    if(down){ down.moved = Math.max(down.moved, Math.hypot(ptr.x - down.x, ptr.y - down.y)); if(down.moved > 6 && e.pointerType === 'mouse') look.yaw = clamp(down.yaw - (ptr.x - down.x)*.004, -.9, .9); }
+  });
+  canvas.addEventListener('pointerdown', e => { const [x, y] = local(e); down = { x, y, yaw: look.yaw, moved: 0 }; ptr.x = x; ptr.y = y; ptr.on = true; });
+  addEventListener('pointerup', e => { if(down && down.moved <= 6 && e.target === canvas && M){ const p = pick(ptr.x, ptr.y); if(p) rings.push({ x: p[0], z: p[1], age: 0 }); } down = null; if(e.pointerType !== 'mouse') ptr.on = false; });
+  ['pointerleave', 'pointercancel'].forEach(n => canvas.addEventListener(n, () => { ptr.on = false; if(n === 'pointercancel') down = null; }));
+
+  /* Scroll hands over where we are: camera 0 to 2, how much of each scene and of the two lines is drawn */
+  const goal = { cam: 0, s: [0, 0, 0], l: [0, 0] }, now_ = { cam: 0, s: [0, 0, 0], l: [0, 0] };
+  let visible = false, T = 0, order = 0, wait = .4, nextReq = 0, quality = 1, slow = 0;
+  function resize(){
+    const r = view.getBoundingClientRect(), k = Math.min(1.6, DPR())*quality; if(!r.width) return;
+    W = r.width; Hh = r.height; const w = Math.round(W*k), h = Math.round(Hh*k);
+    if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    [L.query, L.embed, L.context, L.agent, L.api, L.infer, L.reply, L.trace, ...L.tools].forEach(l => { l.w = 0; });
+  }
+  function frame(ms){
+    if(!visible || !alive) return;
+    if(ms > 27 && ms < 200){ if(++slow > 40 && quality > .55){ quality *= .82; slow = 0; resize(); } } else slow = Math.max(0, slow - .5);
+    const dt = Math.min(.05, ms/1000), f = dt*60, e = reduce ? 1 : 1 - Math.exp(-dt*7); T += dt;
+    now_.cam = mix(now_.cam, goal.cam, e); goal.s.forEach((v, i) => { now_.s[i] = mix(now_.s[i], v, e); }); goal.l.forEach((v, i) => { now_.l[i] = mix(now_.l[i], v, e); });
+    if(!reduce){ look.px = mix(look.px, look.tx, .06*f); look.py = mix(look.py, look.ty, .06*f); }
+    if(!down) look.yaw *= Math.exp(-dt*.7);
+    setCamera(now_.cam); stepField(f); np = 0;
+    const near = [0, 1, 2].map(i => clamp01(1.35 - Math.abs(now_.cam - i)*1.9)), [s0, s1, s2] = now_.s, aimed = ptr.on && near[0] > .5 && s0 > .4 ? aim(ptr.x, ptr.y) : null, hitPoint = ptr.on && !aimed ? pick(ptr.x, ptr.y) : null;
+    const on = (s, a) => smooth(a, a + .16, s);
+    if(hitPoint) heat(hitPoint[0], hitPoint[1], .85, .02*f);
+
+    // the line, and the packet that rides its tip while you scroll
+    lines.forEach((line, i) => { const n = now_.l[i]*(line.length - 1);
+      line.forEach(([x, z], k) => { if(k <= n) put([x, ground(x, z) + .035, z], EMBER, .85, .045); });
+      if(n > 1 && n < line.length - 2){ const [x, z] = line[Math.round(n)]; ball([x, ground(x, z) + .1, z], EMBER, 1, .15); heat(x, z, .7, .06*f); } });
+
+    if(near[0] > 0){ // Ground: the five nearest notes, for real, wherever the query is
+      const a = near[0], shown = on(s0, .45)*a, E = top(N.embed), C = top(N.context);
+      const to = aimed || [CX[0] + .1 + Math.cos(T*.55)*1.25, 1.05 + Math.sin(T*.4)*.12, Math.sin(T*.83)], q = reduce ? 1 : 1 - Math.exp(-dt*(aimed ? 11 : 5));
+      for(let k = 0; k < 3; k++) query[k] = mix(query[k], to[k], q);
+      const best = nearest(query), hot = new Set(best.map(b => b[1]));
+      pole(N.embed, SLATE, on(s0, .1)*a); pole(N.context, SLATE, on(s0, .78)*a);
+      wire(E, query, .35, EMBER, .8*a, smooth(.2, .5, s0), 54, .022);
+      notes.forEach((n, i) => { const h = hot.has(i), p = [n[0], n[1] + (reduce ? 0 : Math.sin(T*1.1 + i)*.02), n[2]]; h ? ball(p, CYAN, shown, .13, .38) : put(p, DEEP, shown*.95, .078, 1); });
+      best.forEach(([, i], k) => { wire(query, notes[i], 0, CYAN, .9*shown, smooth(.55, .75, s0), 34, .024); wire(notes[i], C, .3, CYAN, .28*a, smooth(.72, .95, s0), 44, .015);
+        if(s0 > .9) put(arc(notes[i], C, (T*.55 + k*.2) % 1, .3), CYAN, .95*a, .05); });
+      if(s0 > .4){ ball(query, EMBER, a*on(s0, .4), .2, .6); heat(query[0], query[2], .95, .034*f*a); }
+      place(L.query, query, a*on(s0, .4), 42); place(L.embed, E, a*on(s0, .1)); place(L.context, C, a*on(s0, .78));
+    } else [L.query, L.embed, L.context].forEach(l => { l.el.style.visibility = 'hidden'; });
+
+    if(near[1] > 0){ // Orchestrate: every call leaves the agent, reaches a tool, comes back with a result
+      const a = near[1], G = top(N.agent), on1 = i => on(s1, .25 + i*.14)*a;
+      if(s1 > .95 && !calls.length && (wait -= dt) < 0 && !reduce){ calls.push({ to: [0, 3, 1, 2][order++ % 4], t: 0 }); wait = .5; }
+      pole(N.agent, EMBER, a*on(s1, .05)); const lit = new Set(calls.map(c => c.to));
+      N.tools.forEach(([, n], i) => { pole(n, SLATE, on1(i)); wire(G, top(n), .5, lit.has(i) ? EMBER : INK, (lit.has(i) ? .95 : .42)*a, smooth(.12 + i*.14, .4 + i*.14, s1), 64, lit.has(i) ? .026 : .018); });
+      for(const c of calls){
+        const n = N.tools[c.to][1], was = c.t; c.t += dt*1.15; const back = c.t > 1.12, t = clamp01(back ? 2.12 - c.t : c.t);
+        ball(arc(G, top(n), smooth(0, 1, t), .5), back ? CYAN : EMBER, a, .16);
+        if(was < 1 && c.t >= 1){ heat(n.x, n.z, 1.15, .95); L.tools[c.to].until = T + .6; }
+      }
+      for(let k = calls.length; k--;) if(calls[k].t >= 2.12) calls.splice(k, 1);
+      heat(N.agent.x, N.agent.z, .9, .022*f*on(s1, .05)*a);
+      place(L.agent, G, a*on(s1, .05)); L.tools.forEach((l, i) => { place(l, top(N.tools[i][1]), on1(i)); l.el.classList.toggle('lit', (l.until || 0) > T); });
+    } else [L.agent, ...L.tools].forEach(l => { l.el.style.visibility = 'hidden'; });
+
+    if(near[2] > 0){ // Ship: requests run through inference; each one adds heat and leaves a trace
+      const a = near[2], I = top(N.api), G = top(N.infer), R = top(N.reply), D = top(N.trace);
+      if(s2 > .9 && (nextReq -= dt) < 0 && !reduce){ nextReq = .6 + Math.random()*.8; reqs.push({ t: 0, v: .8 + Math.random()*.5 }); }
+      pole(N.api, SLATE, a*on(s2, .05)); pole(N.infer, EMBER, a*on(s2, .3)); pole(N.reply, SLATE, a*on(s2, .6));
+      wire(I, G, .35, INK, .5*a, smooth(.1, .4, s2)); wire(G, R, .35, INK, .5*a, smooth(.4, .7, s2)); wire(G, D, .1, CYAN, .4*a, smooth(.6, .9, s2), 50, .016);
+      for(const r of reqs){
+        const was = r.t; r.t += dt*.62*r.v; if(r.t < 0) continue;
+        ball(r.t < 1 ? arc(I, G, smooth(0, 1, r.t), .35) : arc(G, R, smooth(0, 1, clamp01(r.t - 1)), .35), r.t < 1 ? EMBER : CYAN, a, .13, .6);
+        if(was < 1 && r.t >= 1){ heat(N.infer.x, N.infer.z, 1.25, .34); bars.shift(); bars.push(clamp(.74 - .42*r.v + (r.burst ? .26 : 0) + Math.random()*.2, .1, 1)); }
+        if(r.t > 1 && r.t < 1.6) put(arc(G, D, (r.t - 1)/.6, .1), CYAN, a, .07, 1);
+      }
+      for(let k = reqs.length; k--;) if(reqs[k].t >= 2) reqs.splice(k, 1);
+      if(s2 > .8) bars.forEach((v, i) => { const x = D[0] - 1.06 + i*.085, z = N.trace.z + .5, y = ground(x, z) + .04; for(let k = 0; k < v*14; k++) put([x, y + k*.036, z], i > 23 ? EMBER : CYAN, a*on(s2, .8)*(.3 + .6*i/26), .034); });
+      place(L.api, I, a*on(s2, .05)); place(L.infer, G, a*on(s2, .3)); place(L.reply, R, a*on(s2, .6)); place(L.trace, D, a*on(s2, .75));
+    } else [L.api, L.infer, L.reply, L.trace].forEach(l => { l.el.style.visibility = 'hidden'; });
+
+    for(let i = 0; i < A.length; i++){ const v = (A[i] + .9)*121.4; bytes[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
+    const fog = .058*7.1/Math.max(7.1, Math.hypot(eye[0] - fwd[0], eye[2] - .2) || 7.1);
+    g.viewport(0, 0, canvas.width, canvas.height); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+    g.disable(g.BLEND); g.useProgram(relief); g.bindTexture(g.TEXTURE_2D, tex); g.texImage2D(g.TEXTURE_2D, 0, g.LUMINANCE, AC, AR, 0, g.LUMINANCE, g.UNSIGNED_BYTE, bytes);
+    g.uniformMatrix4fv(uR.uM, false, M); g.uniform1i(uR.uA, 0); g.uniform4f(uR.uBox, X0 - CELL/2, Z0 - WZ/(AR - 1)/2, 1/(WX + CELL), 1/(WZ + WZ/(AR - 1))); g.uniform3fv(uR.uCam, eye); g.uniform1f(uR.uPitch, .105); g.uniform1f(uR.uFog, fog);
+    attr(relief, 'aP', bMesh, 3, 20, 0); attr(relief, 'aN', bMesh, 2, 20, 12); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bIndex); g.drawElements(g.TRIANGLES, index.length, g.UNSIGNED_SHORT, 0);
+    g.enable(g.BLEND); g.depthMask(false); g.useProgram(points); g.uniformMatrix4fv(uP.uM, false, M); g.uniform1f(uP.uPx, canvas.height/TAN/2); g.uniform1f(uP.uFog, fog); g.uniform3fv(uP.uCam, eye);
+    g.bindBuffer(g.ARRAY_BUFFER, bPts); g.bufferSubData(g.ARRAY_BUFFER, 0, pts.subarray(0, np*9));
+    attr(points, 'aP', bPts, 3, 36, 0); attr(points, 'aC', bPts, 4, 36, 12); attr(points, 'aS', bPts, 2, 36, 28); g.drawArrays(g.POINTS, 0, np); g.depthMask(true);
+  }
+  resize(); addEventListener('resize', resize); if(d.fonts) d.fonts.ready.then(resize);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '10% 0px' }).observe(view);
+  let last = performance.now(); every(now => { const ms = now - last; last = now; frame(ms); });
+  return { at(cam, s, l){ goal.cam = cam; goal.s = s; goal.l = l; }, stats: () => ({ np, quality, cam: now_.cam, calls: calls.length, reqs: reqs.length, query: [...query] }) };
+}
+
+let sys = makeSystem(() => { sys = null; html.classList.add('flat'); updatePipeline(); });
+html.classList.toggle('flat', !sys);
+function updatePipeline(){
+  const vh = innerHeight, r = pipe.getBoundingClientRect(), p = clamp01(-r.top/(r.height - vh));
+  if(isNarrow()){
+    stages.forEach(el => el.classList.add('on')); currentStage = -1;
+    if(sys){ const e = stages.map(el => clamp01((vh*.99 - el.getBoundingClientRect().top)/(vh*.4))); sys.at(easeIO(e[1]) + easeIO(e[2]), [clamp01((vh*.8 - r.top)/(vh*.8)), e[1], e[2]], [e[1], e[2]]); }
+    else { [0, 1, 2].forEach(k => drawGroup(k, 1)); cloud.style.opacity = 1; clines.forEach(l => l.classList.add('on')); packet.setAttribute('opacity', 0); }
+    return;
+  }
+  if(sys){
+    const along = (a, b) => clamp01((p - a)/(b - a));
+    sys.at(easeIO(along(.28, .42)) + easeIO(along(.60, .74)), [clamp01((vh*.5 - r.top)/(vh*.95)), along(.36, .48), along(.68, .80)], [along(.27, .41), along(.59, .73)]);
+    setStage(p < .35 ? 0 : p < .67 ? 1 : 2); return;
+  }
   const s0 = Math.min(1, p/.3), s1 = clamp01((p - .36)/.26), s2 = clamp01((p - .68)/.26);
   drawGroup(0, s0); drawGroup(1, s1); drawGroup(2, s2);
   cloud.style.opacity = s0 > .5 ? 1 : 0;
@@ -1779,76 +2168,162 @@ every(now => {
 addEventListener('resize', () => { vizItems.forEach(it => { it.w = 0; }); caseItem.w = 0; });
 
 /* ---------------------------------------------------------------
-   Portfolio agent — routes a question, retrieves one note from the
-   CV by keyword overlap, streams the pre-written answer.
+   Portfolio agent — routes a question, scores every line of this
+   page against it, then streams either an answer I wrote or the
+   closest line itself. The map next to it shows the same scores,
+   live, while you type.
 ---------------------------------------------------------------- */
 const KB = [
   { q: 'What do you work on at GemaTEG?', route: 'experience', link: { href: '#work', label: 'Read the full timeline' },
-    keys: ['gemateg', 'current', 'currently', 'job', 'role', 'work', 'now', 'industrial', 'thermal', 'cooling', 'control', 'pid', 'forecasting', 'monitoring', 'prometheus', 'grafana', 'perugia'],
+    keys: ['gemateg', 'current', 'currently', 'job', 'role', 'today', 'now', 'perugia'],
     a: "I'm an AI & Software Engineer at GemaTEG in Perugia, since August 2025. I designed an on‑prem multi‑agent assistant on LangGraph: a RAG agent over documentation and a metrics agent that queries, plots and analyses live monitoring data. Around it: time‑series forecasting that drives anticipatory control (25% faster response), ML combined with classical PID that cut thermal overshoot by 20%, and the Prometheus and Grafana pipelines that watch GPU and CPU servers." },
   { q: 'Which LLM project should I look at first?', route: 'projects', link: { href: '#projects', label: 'Go to projects' },
-    keys: ['llm', 'llms', 'agent', 'agents', 'rag', 'retrieval', 'langgraph', 'langchain', 'ollama', 'project', 'projects', 'best', 'strongest', 'chroma', 'tool', 'tools', 'memory', 'github', 'portfolio'],
+    keys: ['llm', 'project', 'projects', 'best', 'first', 'strongest', 'portfolio', 'github', 'rag', 'agent'],
     a: "Start with the local RAG agent. It runs on LangGraph and Ollama, answers over PDFs through Chroma, hands exact arithmetic to tools, and keeps a sliding‑window memory across restarts — no cloud and no API keys. If you care about model safety, look at the refusal‑direction project next." },
   { q: 'How do you take a model to production?', route: 'engineering', link: { href: '#stack', label: 'See the full stack' },
-    keys: ['production', 'deploy', 'deployment', 'serving', 'serve', 'mlops', 'docker', 'aws', 'azure', 'cloud', 'vllm', 'inference', 'latency', 'gpu', 'evals', 'evaluation', 'cicd', 'jenkins', 'sagemaker', 'airflow', 'api', 'fastapi', 'scale'],
+    keys: ['production', 'deploy', 'deployment', 'serving', 'mlops', 'ship', 'launch', 'scale'],
     a: "Behind an API in a container, served by Ollama or a vLLM‑style server on‑prem, or on AWS or Azure when it belongs in the cloud. Then the part that is easy to skip: evals, latency and GPU profiling, and metrics and traces so the system stays honest after launch. At Radoff I shipped forecasting and anomaly‑detection pipelines to SageMaker with Docker and Jenkins CI/CD." },
   { q: 'Do you do research as well?', route: 'research', link: { href: '#projects', label: 'See the interpretability project' },
-    keys: ['research', 'paper', 'papers', 'interpretability', 'safety', 'refusal', 'finetuning', 'fine-tuning', 'finetune', 'lora', 'qwen', 'llama', 'bert', 'arditi', 'reproduce', 'mechanistic', 'academic', 'science'],
+    keys: ['research', 'paper', 'papers', 'academic', 'science', 'publish', 'reproduce'],
     a: "Yes — mostly reproducing and extending papers. I located the refusal direction in Qwen2.5‑1.5B‑Instruct with difference‑in‑means over residual‑stream activations, stress‑tested it with directional ablation and hardened it with activation addition, following Arditi et al. (2024). I've also LoRA fine‑tuned BERT, LLaMA and Qwen models." },
   { q: "What's your background?", route: 'profile', link: { href: '#stack', label: 'See education' },
-    keys: ['background', 'education', 'degree', 'study', 'studied', 'sapienza', 'university', 'msc', 'master', 'electrical', 'electronics', 'hardware', 'experience', 'years', 'freelance', 'fiverr', 'upwork', 'robotics', 'vision'],
+    keys: ['background', 'education', 'degree', 'msc', 'master', 'sapienza', 'years', 'yourself'],
     a: "MSc in AI & Robotics at Sapienza, Rome (2022–2025), after a BEng in Electrical Engineering at Air University, Islamabad. Four years of shipping ML: two years freelancing on computer vision and chatbots, internships at Radoff and BSA, and now GemaTEG. The electronics degree is why I'm comfortable all the way down to the hardware the models run on." },
   { q: 'How can I reach you?', route: 'contact', link: { href: '#contact', label: 'Go to contact' },
-    keys: ['contact', 'email', 'mail', 'hire', 'hiring', 'reach', 'phone', 'linkedin', 'resume', 'available', 'availability', 'talk', 'interview', 'languages', 'italian', 'english', 'location'],
+    keys: ['contact', 'email', 'mail', 'hire', 'hiring', 'reach', 'phone', 'linkedin', 'resume', 'available', 'availability', 'talk', 'interview', 'location', 'based', 'call', 'remote', 'relocate', 'open', 'opportunity', 'position', 'visa', 'notice', 'salary'],
     a: "Email is fastest: shahkarkhan24@gmail.com. I'm also on LinkedIn and GitHub, and my CV is a PDF download at the bottom of the page. I'm based in Perugia, Italy, and work in English and Italian." }
 ];
 const FALLBACK = "Nothing in my CV matched that closely enough, so I won't guess. Try one of the questions below — or email me, and the real me will answer.";
+// two things people type that no line of a CV answers
+const SMALL = [
+  ['greeting', /^(hi|hey|hello|ciao|salam|good (morning|afternoon|evening))\b/i, "Hi! Ask about a tool like LangGraph, a place like Radoff or a topic like anomaly detection. The questions below are a good start too."],
+  ['this agent', /\b(are you|is (this|it)) (just )?(an? )?(real|actual|human|ai|llm|bot|robot|chat ?bot|chatgpt|gpt)\b|\b(what|which) (model|llm) (is this|are you|do you (use|run))/i, "No model call here. This agent ranks the lines of this page with BM25 and streams the closest one, or an answer I wrote, all in your browser. The real LLM work is in the projects."]
+];
+
+/* Words. A few spelling rules, so that "fine‑tuned" and "fine tuning", or
+   "ML" and "machine learning", end up as the same term. */
+const STOP = new Set(('a about across after again all also am an and any anything are as at be because been before between both build built but by can could did do does doing done down each else ever every experience experienced explain familiar find for from get give good got great had handle has have he help her him his how i if in inside instead into is it its just kind know knowledge like list look looking lot made make many may me might mine more most much must my need no not of off often on one only or other our out over own please really run running runs see shall she should show so some something still stuff such sure tell than that the their them then there these they thing things this those through to too two under until up us use used user uses using very via want was way we well were what whatever when where which while who whom why will with within without work worked working would yes yet you your').split(' '));
+const PHRASES = [[/[‑–—]/g, '-'], [/ci ?\/ ?cd/g, 'cicd'], [/c\+\+/g, 'cpp'], [/\ba\*/g, 'astar'], [/fine[- ]?tun/g, 'finetun'], [/large language models?/g, 'llm'], [/natural language processing/g, 'nlp'],
+  [/retrieval[- ]augmented( generation)?/g, 'rag'], [/vector ?(db|database)s?/g, 'vector store'], [/programming( languages?)?|\bcoding\b/g, 'python cpp sql'], [/plain language/g, 'plain'], [/who are you|about (you|yourself)\b/g, 'yourself'], [/\bml\b/g, 'machine learning'], [/\brl\b/g, 'reinforcement learning'], [/\bgen ?ai\b/g, 'generative'], [/\bk8s\b/g, 'kubernetes'], [/\bon-?prem\w*/g, 'prem'],
+  [/is(e|es|ed|ing|ation|ations)\b/g, 'iz$1'], [/([a-z]{4,})(\d)/g, '$1 $2'], [/[^a-z0-9.]+/g, ' ']];
+const SAME = { hir: 'contact', robot: 'robotic', analysi: 'analys', analyz: 'analys', analiz: 'analys', containeriz: 'contain', agentic: 'agent', evaluat: 'eval', evals: 'eval', degre: 'msc', university: 'msc', study: 'msc', studi: 'msc', spoken: 'speak', bot: 'chatbot' };
+const stem = w => {
+  if(w.length > 3){
+    const cut = w.replace(/ies$/, 'y').replace(/(ments?|ions?|ings?|ers?|als?|ed|es|s|e)$/, ''); if(cut.length > 2) w = cut;
+    w = w.replace(/([a-z])\1$/, '$1').replace(/izat$/, 'iz');
+  }
+  return SAME[w] || w;
+};
+const raw = s => PHRASES.reduce((t, [a, b]) => t.replace(a, b), s.toLowerCase()).split(' ').map(w => w.replace(/^\.+|\.+$/g, '')).filter(w => w.length > 1 && !STOP.has(w));
+const toks = s => raw(s).map(stem);
+
+/* The index. Every line on this page that says something becomes a note
+   that knows where it came from and how to take you there. */
+const notes = [], sources = [];
+function addNotes(src, from, els, go, title = '', tags = ''){
+  const lines = els.map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(t => t.length > 29).map(text => ({ src, from, text, go, words: toks(text) }));
+  for(const n of lines){ // how often each term is there: in the line itself, in its heading, in its tags
+    n.f = {}; const add = (ws, k) => ws.forEach(w => { n.f[w] = (n.f[w] || 0) + k; }), others = s => [...new Set(toks(s))].filter(w => !n.f[w]);
+    add(n.words, 1); add(others(src + ' ' + title), .8); add(others(tags), .25);
+    n.k = /^(Skills|Education|How I build)$/.test(src) ? .9 : 1;
+  }
+  notes.push(...lines);
+  const s = sources.find(x => x.src === src); if(s) s.lines.push(...lines); else sources.push({ src, name: toks(src), lines });
+}
+const listOf = (sel, el) => $$(sel, el).map(x => x.textContent).join(' ');
+addNotes('How I build', 'How I build', $$('.pipeline .stage > p:not(.tip)'), () => goTo(pipe));
+jobs.forEach((j, i) => addNotes(...[['GemaTEG', 'At GemaTEG'], ['Radoff', 'At Radoff'], ['BSA Underwriting', 'At BSA Underwriting'], ['Freelance', 'As a freelancer']][i],
+  $$('li', j), () => goTo(j, { offset: -60 }), '', listOf('h3, .tags span', j)));
+cards.forEach((c, i) => { const name = ['Local RAG agent', 'Refusal direction', 'Monitoring assistant', 'Anomaly detection', 'Shape deformation', 'PID vs RL twin', 'WSD and A* planner'][i];
+  addNotes(name, `From “${name}”`, [$('.card-body p', c), ...$$('li, p', $('template', c).content)], () => openCase(i), '', listOf('h3, .stack span', c)); });
+$$('.stack-row').forEach(r => addNotes('Skills', 'From my stack', $$('p', r), () => goTo(r, { offset: -120 }), listOf('h4', r).replace('Spoken', 'Spoken languages')));
+$$('.edu article').forEach(a => addNotes('Education', 'From my studies', $$('p', a), () => goTo(a, { offset: -120 }), listOf('h4', a), listOf('.s', a)));
+
+/* BM25, scaled so that a line with every word of the question lands near 1.
+   A word this page never uses counts against the match. */
+const df = {}; notes.forEach(n => Object.keys(n.f).forEach(w => { df[w] = (df[w] || 0) + 1; }));
+const vocab = Object.keys(df), avgLen = notes.reduce((s, n) => s + n.words.length, 0)/notes.length;
+const idf = w => Math.log(1 + notes.length/df[w]), unknown = .6*Math.log(1 + notes.length);
+const match = (n, w) => { const f = n.f[w]; return f ? n.k*f*2/(f + 1.2*(.75 + .25*n.words.length/avgLen)) : 0; };
+function score(q, typing){
+  const words = raw(q), tail = typing && words.length && q.toLowerCase().match(/[a-z0-9]+$/);
+  const part = tail && words[words.length - 1].endsWith(tail[0]) ? words.pop() : '';
+  const terms = [...new Set(words.map(stem))].map(w => df[w] ? [w] : []);
+  if(part.length > 2){ // the word being typed counts from its third letter, for anything it could become
+    const could = vocab.filter(w => w.startsWith(part) || w === stem(part) || w.length > 4 && part.startsWith(w)); if(could.length) terms.push(could);
+  }
+  const all = terms.reduce((s, t) => s + (t.length ? Math.max(...t.map(idf)) : unknown), 0);
+  return notes.map(n => all ? Math.min(1, terms.reduce((s, t) => s + Math.max(0, ...t.map(w => match(n, w)*idf(w))), 0)/all) : 0);
+}
+// for an answer I wrote myself: how much of each line it covers
+function backing(text){
+  const has = new Set(toks(text));
+  return notes.map(n => { let a = 0, b = 0, m = 0; for(const w in n.f){ const k = n.f[w] > .5 ? idf(w) : 0; b += k; if(has.has(w) && k){ a += k; m++; } } return m > 2 ? a/b : 0; });
+}
+const NEAR = .3, SURE = .45;   // worth showing, close enough to quote
+const rank = s => s.map((v, i) => [v, i]).filter(x => x[0] > NEAR).sort((a, b) => b[0] - a[0]);
+const perSource = (list, max) => { const n = {}; return list.filter(([, i]) => (n[notes[i].src] = (n[notes[i].src] || 0) + 1) <= max); };
+KB.forEach(k => { k.keys = toks(k.keys.join(' ')); });
+
 const logEl = $('#agentLog'), chipsEl = $('#agentChips'), formEl = $('#agentForm'), inputEl = $('#agentInput'),
       sendEl = $('#agentSend'), consoleEl = $('#console'), statusEl = $('#agentStatus');
 const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-const toks = s => s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(w => w.length > 2);
-const hit = (w, k) => w === k || (w.length > 3 && k.length > 3 && (k.startsWith(w) || w.startsWith(k)));
-const matchTerms = (doc, ws) => [...new Set(ws.filter(w => doc.keys.some(k => hit(w, k))))];
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 const toBottom = () => { logEl.scrollTop = logEl.scrollHeight; };
 function addMsg(cls){ const el = d.createElement('div'); el.className = cls; logEl.appendChild(el); toBottom(); return el; }
-let busy = false;
+let busy = false, live = notes.map(() => 0), touched = false;   // live: the scores the map is showing
 function setBusy(b, label){
   busy = b; consoleEl.classList.toggle('busy', b); statusEl.textContent = label;
   sendEl.disabled = b; $$('.chip', chipsEl).forEach(c => { c.disabled = b; });
 }
 async function ask(q, forced){
   q = q.trim(); if(busy || !q) return;
-  setBusy(true, 'routing');
+  touched = true; setBusy(true, 'routing');
   addMsg('msg q').textContent = q;
-  const ws = toks(q), t0 = performance.now();
-  let doc = forced || null, terms = [];
-  if(doc) terms = matchTerms(doc, ws);
-  else KB.forEach(k => { const m = matchTerms(k, ws); if(m.length > terms.length){ terms = m; doc = k; } });
-  const ms = performance.now() - t0;
+  const t0 = performance.now(), ws = [...new Set(toks(q))], known = ws.filter(w => df[w] && w !== 'project');
+  const small = !forced && SMALL.find(x => x[1].test(q) && (x[0] !== 'greeting' || !known.length));
+  let s = score(small ? '' : q), top = rank(s), doc = forced || null, quote = null;
+  if(!doc && !small){ // a prepared answer needs its topic named; a question that names more than that is better served by the page itself
+    let n = 0; KB.forEach(k => { const m = ws.filter(w => k.keys.includes(w)).length; if(m > n){ n = m; doc = k; } });
+    if(doc && n < 2 && top.length && top[0][0] > SURE && known.some(w => !doc.keys.includes(w))) doc = null;
+  }
+  if(!doc && !small){ // only a place or a project named: what this page says about it. Otherwise the closest line.
+    const named = known.length && sources.find(x => known.every(w => x.name.includes(w)));
+    quote = named ? named.lines.slice(0, named.src === 'Skills' ? 2 : named.src === 'Freelance' || named.src === 'Radoff' || named.src === 'BSA Underwriting' ? 3 : 1) : top.length && top[0][0] > SURE ? [notes[top[0][1]]] : null;
+  }
+  if(doc){ s = doc.route === 'contact' ? s.map(() => 0) : backing(doc.a); top = rank(s); }
+  live = s;
+  const ms = performance.now() - t0, found = q.split(/\s+/).map(w => w.replace(/^\W+|[^\w+*]+$/g, '')).filter(w => toks(w).some(t => known.includes(t))).slice(0, 4).join(', ');
+  const took = `${ms < 1 ? '&lt;1' : ms.toFixed(1)} ms`, hits = top.length ? `${top.length} of ${notes.length} lines · best ${top[0][0].toFixed(2)} · ${took}` : `${notes.length} lines · ${took}`;
   const trace = addMsg('trace');
-  const lines = doc
-    ? [`<b>route</b> → ${doc.route}`,
-       `<b>retrieve</b> ${terms.length ? '“' + esc(terms.slice(0, 4).join(', ')) + '”' : ''} · top‑1 of ${KB.length} notes · ${ms < 1 ? '&lt;1' : ms.toFixed(1)} ms`,
-       `<b>generate</b> · streaming`]
-    : [`<b>route</b> → retriever`, `<b>retrieve</b> · no note above threshold`, `<b>fallback</b> · suggest known topics`];
+  const lines = doc ? [`<b>route</b> → ${doc.route}`, `<b>retrieve</b> · ${hits}`, `<b>generate</b> · streaming`]
+    : quote ? [`<b>route</b> → ${quote[0].src}`, `<b>retrieve</b> “${esc(found)}” · ${hits}`, `<b>quote</b> · straight from this page, word for word`]
+    : small ? [`<b>route</b> → ${small[0]}`]
+    : [`<b>route</b> → retriever`, `<b>retrieve</b> · no line above threshold`, `<b>fallback</b> · suggest known topics`];
   for(const [i, l] of lines.entries()){
-    const s = d.createElement('span'); s.innerHTML = l; trace.appendChild(s); toBottom();
-    await sleep(30); s.classList.add('on');
+    const el = d.createElement('span'); el.innerHTML = l; trace.appendChild(el); toBottom();
+    await sleep(30); el.classList.add('on');
     statusEl.textContent = i === 0 ? 'retrieving' : 'generating';
     await sleep(340);
   }
   const a = addMsg('msg a streaming');
   statusEl.textContent = 'streaming';
-  for(const w of (doc ? doc.a : FALLBACK).split(/(\s+)/)){
+  for(const w of (doc ? doc.a : quote ? `${quote[0].from}: ${quote.map(n => n.text).join(' ')}` : small ? small[2] : FALLBACK).split(/(\s+)/)){
     a.textContent += w;
     if(w.trim()){ toBottom(); await sleep(14 + Math.random()*24); }
   }
   a.classList.remove('streaming');
-  if(doc){
+  if(doc || quote){
     a.appendChild(d.createElement('br'));
-    const l = d.createElement('a'); l.className = 'jump'; l.href = doc.link.href; l.textContent = doc.link.label; a.appendChild(l);
-    const chip = $(`[data-i="${KB.indexOf(doc)}"]`, chipsEl); if(chip) chip.classList.add('used');
+    const l = d.createElement(doc ? 'a' : 'button'); l.className = 'jump'; l.textContent = doc ? doc.link.label : 'Read it in place';
+    if(doc) l.href = doc.link.href; else { l.type = 'button'; l.addEventListener('click', quote[0].go); }
+    a.appendChild(l);
+    const chip = doc && $(`[data-i="${KB.indexOf(doc)}"]`, chipsEl); if(chip) chip.classList.add('used');
+  }
+  const from = perSource(top, 1).slice(0, 3);
+  if(from.length){
+    const row = addMsg('srcs'); row.textContent = doc ? 'Backed by' : 'Closest lines';
+    from.forEach(([v, i]) => { const b = d.createElement('button'), em = d.createElement('em'); b.type = 'button'; b.textContent = notes[i].src; em.textContent = v.toFixed(2); b.appendChild(em); b.addEventListener('click', notes[i].go); row.appendChild(b); });
   }
   toBottom();
   setBusy(false, 'ready');
@@ -1860,6 +2335,67 @@ KB.forEach((k, i) => {
 });
 addMsg('msg a').textContent = "Hi — ask me about my work, my projects or how I ship models. Answers come straight from my CV.";
 formEl.addEventListener('submit', e => { e.preventDefault(); const v = inputEl.value; inputEl.value = ''; ask(v); });
+inputEl.addEventListener('input', () => { touched = true; live = score(inputEl.value, true); });
+
+/* The note map: one dot per line. As you type, the question moves
+   towards the lines it matches and the five closest light up, at most
+   two from the same place.
+   Hover a dot to read its line, click it to go there. Until someone
+   types, it tries a few questions by itself. */
+const mapEl = $('#noteMap'), mapCtx = mapEl.getContext('2d'), mapTip = $('#mapTip');
+const SPOT = { 'How I build': [.5, .11], 'GemaTEG': [.24, .18], 'Local RAG agent': [.76, .18], 'Monitoring assistant': [.5, .34], 'Refusal direction': [.87, .37], 'Radoff': [.12, .38], 'Skills': [.29, .53],
+  'WSD and A* planner': [.7, .53], 'PID vs RL twin': [.13, .69], 'BSA Underwriting': [.47, .67], 'Anomaly detection': [.87, .69], 'Freelance': [.74, .86], 'Education': [.24, .86], 'Shape deformation': [.5, .87] };
+const TRY = ['what have you built with RAG?', 'have you used Airflow?', 'any computer vision?', 'do you fine‑tune models?', 'what runs on Prometheus?'];
+const mapQ = [.5, .5], bright = notes.map(() => 0), spread = seeded(4), mapPtr = { x: -99, y: -99, touch: false };
+notes.forEach(n => { n.o = [spread()*2 - 1, spread()*2 - 1]; });
+let mapVis = false, mapW = 0, mapH = 0, dots2 = [], over = -1, tapped = -1, tryAt = 0, tryN = -1;
+new IntersectionObserver(([e]) => { mapVis = e.isIntersecting; }, { threshold: .2 }).observe(mapEl);
+addEventListener('resize', () => { mapW = 0; });
+function drawNotes(now){
+  if(!mapVis) return;
+  if(!mapW){ const k = DPR(); mapW = mapEl.offsetWidth; mapH = mapEl.offsetHeight; mapEl.width = Math.round(mapW*k); mapEl.height = Math.round(mapH*k); }
+  if(!touched && now > tryAt && !(reduce && tryN >= 0)){ tryN = (tryN + 1) % TRY.length; tryAt = now + 3400; inputEl.placeholder = 'e.g. ' + TRY[tryN]; live = score(TRY[tryN]); }
+  const c = mapCtx, k = mapEl.width/mapW, w = mapW, h = mapH, t = reduce ? 0 : now/1000, e = reduce ? 1 : .1, small = w < 430;
+  c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h);
+  dots2 = notes.map((n, i) => { const s = SPOT[n.src]; return [s[0]*w + n.o[0]*Math.min(30, w*.055) + Math.sin(t*.7 + i)*1.4, s[1]*h - 10 + n.o[1]*h*.042 + Math.cos(t*.6 + i*2)*1.2]; });
+  const best = perSource(rank(live), 2).slice(0, 5), sum = best.reduce((a, b) => a + b[0], 0), lit = new Set(best.map(b => notes[b[1]].src));
+  let qx = .5*w, qy = .5*h;
+  if(best.length){ // between the lines it matches, a little towards the middle
+    qx = best.reduce((a, b) => a + dots2[b[1]][0]*b[0], 0)/sum*.65 + qx*.35; qy = best.reduce((a, b) => a + dots2[b[1]][1]*b[0], 0)/sum*.65 + qy*.35;
+  }
+  for(const s in SPOT){ const y = SPOT[s][1]*h + h*.042 + 4; if(Math.abs(qx - SPOT[s][0]*w) < s.length*3.4 + 8 && Math.abs(qy - y) < 16) qy = y + 17; }   // rest beside a name, not on it
+  mapQ[0] += (qx/w - mapQ[0])*e; mapQ[1] += (qy/h - mapQ[1])*e;
+  const Q = [mapQ[0]*w, mapQ[1]*h], most = best.length ? best[0][0] : 1;
+  best.forEach(([v, i]) => { c.strokeStyle = rgba(COL.cool, .25 + .65*v*v/(most*most)); c.lineWidth = .8 + 1.4*v/most; c.beginPath(); c.moveTo(...Q); c.lineTo(...dots2[i]); c.stroke(); });
+  for(const s in SPOT){
+    const on = lit.has(s), name = small ? s.replace(/ (agent|direction|assistant|detection|deformation|Underwriting|twin)$/, '').replace(' and A* planner', ', A*') : s, edge = small ? 34 : 60;
+    const size = small ? 11.5 : 12.5, x = clamp(SPOT[s][0]*w, edge, w - edge), y = SPOT[s][1]*h + h*.042 + 8;
+    c.font = `${on ? 600 : 500} ${size}px Manrope, system-ui, sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#0F1521'; c.strokeText(name, x, y);
+    txt(c, name, x, y, { align: 'center', size, color: on ? COL.ink : '#8791A8', w: on ? 600 : 500 });
+  }
+  over = -1; let reach = mapPtr.touch ? 26 : 15;
+  dots2.forEach((p, i) => { const r = Math.hypot(p[0] - mapPtr.x, p[1] - mapPtr.y); if(r < reach){ reach = r; over = i; } });
+  dots2.forEach((p, i) => {
+    const goal = best.some(b => b[1] === i) ? 1 : Math.min(.45, live[i]*.8); bright[i] += (goal - bright[i])*(reduce ? 1 : .14);
+    dot(c, p[0], p[1], 2.8 + bright[i]*3 + (i === over ? 1.5 : 0), i === over ? COL.ink : rgba(COL.cool, .38 + .62*bright[i]), bright[i] > .6 ? 14*bright[i] : 0);
+  });
+  dot(c, Q[0], Q[1], 9, '#0F1521'); dot(c, Q[0], Q[1], 6, COL.ember, 18);
+  c.strokeStyle = rgba(COL.ember, .4); c.lineWidth = 1; c.beginPath(); c.arc(Q[0], Q[1], 11 + (reduce ? 0 : Math.sin(t*2)*1.5), 0, 7); c.stroke();
+  if(over >= 0){
+    const n = notes[over], p = dots2[over];
+    if(mapTip.dataset.i !== String(over)){ mapTip.dataset.i = over; const b = d.createElement('b'); b.textContent = n.src; mapTip.replaceChildren(b, d.createTextNode(n.text.length > 130 ? n.text.slice(0, 127).trim() + '…' : n.text)); }
+    const tw = mapTip.offsetWidth, th = mapTip.offsetHeight; mapTip.style.transform = `translate(${clamp(p[0] - tw/2, 0, w - tw).toFixed(0)}px,${(p[1] - th - 16 < 0 ? p[1] + 16 : p[1] - th - 16).toFixed(0)}px)`;
+  }
+  mapTip.classList.toggle('on', over >= 0);
+}
+const onMap = e => { const r = mapEl.getBoundingClientRect(); mapPtr.x = e.clientX - r.left; mapPtr.y = e.clientY - r.top; mapPtr.touch = e.pointerType !== 'mouse'; };
+mapEl.addEventListener('pointermove', e => { onMap(e); if(!mapPtr.touch) d.body.classList.toggle('hover-link', over >= 0); });
+mapEl.addEventListener('pointerleave', () => { if(mapPtr.touch) return; mapPtr.x = mapPtr.y = -99; d.body.classList.remove('hover-link'); });
+mapEl.addEventListener('click', e => { // with a mouse a click goes there; on touch the first tap reads the line, the second goes
+  onMap(e); drawNotes(performance.now()); if(over < 0){ tapped = -1; return; }
+  if(mapPtr.touch && tapped !== over){ tapped = over; return; } notes[over].go();
+});
+every(drawNotes);
 
 /* ---------------------------------------------------------------
    Small things
