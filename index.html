@@ -158,7 +158,7 @@ section{position:relative}
 /* ---------- Hero: the name stands on the terrain ---------- */
 .hero{height:100vh;height:100svh;min-height:640px;position:relative;overflow:hidden;display:flex;align-items:flex-end}
 .hero-inner{position:relative;z-index:2;width:100%;padding-bottom:60px;display:grid;grid-template-columns:1fr auto;column-gap:48px;align-items:end}
-.hero h1{grid-column:1/-1;justify-self:start;font-family:var(--display);font-weight:300;font-size:min(17vw,33vh,246px);line-height:.92;letter-spacing:-.035em;white-space:nowrap;margin-bottom:clamp(52px,10.5vh,110px);will-change:transform,opacity}
+.hero h1{grid-column:1/-1;justify-self:start;font-family:var(--display);font-weight:300;font-size:min(17vw,33vh,246px);line-height:.92;letter-spacing:-.035em;white-space:nowrap;margin-bottom:clamp(56px,calc(25vh - 92px),220px);will-change:transform,opacity}
 .hero h1 .l{display:inline-block}
 .hero h1 .l + .l{margin-left:.17em}
 .flat .hero h1 .l{overflow:hidden;padding-right:.09em;margin-right:-.09em}
@@ -1405,7 +1405,7 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
      q dims the land for text: between which two points across the screen, and how much left and right of them.
      m is what a phone does differently (there q is one value for the whole screen). */
   const STOPS = [
-    { x: NAME[0], y: 1.4, z: NAME[1], yaw: 0, pitch: .1, dist: 10.5, lead: -32.3, sun: -1.25, arm: 3.5, lift: .03, q: [.3, .62, .42, 0], m: { q: .12, lead: -33.4, lift: .33 } },                  // the name
+    { x: NAME[0], y: 1.4, z: NAME[1], yaw: 0, pitch: .1, dist: 10.5, lead: -32.3, sun: -1.25, arm: 3.5, lift: .36, q: [.3, .62, .42, 0], m: { q: .12, lead: -33.4, lift: .4 } },                  // the name
     { x: -21, y: .9, z: -.8, yaw: .42, pitch: .4, dist: 8.6, sx: .42, lead: -19.6, arm: 4.4, q: [.56, .92, .62, 0], m: { q: .45 } },                          // the first words
     { x: CX[0], y: .85, z: .2, yaw: .24, pitch: .44, dist: 7, sx: .37, q: [.34, .6, .97, 0], m: { q: 0, sx: 0 } },                                 // Ground
     { x: CX[1], y: .85, z: .2, yaw: -.24, pitch: .52, dist: 7.2, sx: .37, q: [.34, .6, .97, 0], m: { q: 0, sx: 0 } },                              // Orchestrate
@@ -1527,16 +1527,16 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
     const b = sign.getBoundingClientRect(), ink = chars.map(c => c.el.getBoundingClientRect()), a = Math.min(...ink.map(q => q.left)), z = Math.max(...ink.map(q => q.right));
     const slid = new DOMMatrixReadOnly(getComputedStyle(line).transform).m42 || 0;   // the letters may still be on their way up
     Object.assign(post, { x: (a + z)/2, y: mark.getBoundingClientRect().bottom - slid + scrollY, left: b.left, top: b.top + scrollY, w: b.width, h: b.height, line: last.offsetHeight }); mark.remove(); sign.classList.remove('light'); void sign.offsetWidth; sign.classList.remove('still');
-    sign.style.transformOrigin = `${(post.x - post.left).toFixed(1)}px ${(post.y - post.top).toFixed(1)}px`; signAt[0] = NAME[0]; signAt[2] = NAME[1]; signAt[1] = foot(1, 0);
+    sign.style.transformOrigin = `${(post.x - post.left).toFixed(1)}px ${(post.y - post.top).toFixed(1)}px`; signAt[0] = NAME[0]; signAt[2] = NAME[1]; signAt[1] = foot(1, 0, 0);
     const list = isNarrow() ? PHONE : STOPS, s = list[0], keep = [look.yaw, look.pitch, look.px, look.py, cam.rise]; s.sx = s.sy = 0; look.yaw = look.pitch = look.px = look.py = 0; cam.rise = 1;
     setCamera(-2); const q = project(signAt); post.depth = q[2]; s.sx = (post.x - q[0])/W*2; s.sy = -(post.y - q[1])/Hh*2; [look.yaw, look.pitch, look.px, look.py, cam.rise] = keep;
   }
-  const foot = (cs, sn) => { let h = 0; for(let n = -2; n <= 2; n++) h += land(signAt[0] + cs*n*1.7, signAt[2] - sn*n*1.7); return h/5 + (isNarrow() ? PHONE : STOPS)[0].lift; };   // the height of the land it stands on
+  const foot = (cs, sn, turned) => { let h = 0; for(let n = -2; n <= 2; n++) h += land(signAt[0] + cs*n*1.7, signAt[2] - sn*n*1.7); return h/5 + (isNarrow() ? PHONE : STOPS)[0].lift*(1 - .92*turned); };   // the height it stands at: clear of the hill at first, down behind it once the view is turned
   // the ground right under a point of the screen, at the depth where the name stands
   const under = x => { const a = ((x/W*2 - 1) - cam.sx)*TAN/k*W/Hh, w = post.now; return [eye[0] + w*(fwd[0] + right[0]*a), eye[2] + w*(fwd[2] + right[2]*a)]; };
   const COLS = 96, crest = new Float32Array(COLS + 1);
   function standSign(dt, f){
-    signAt[0] = NAME[0] + cam.ax - cam.x; signAt[2] = NAME[1] + cam.az - cam.z; signAt[1] = foot(right[0], -right[2]);
+    signAt[0] = NAME[0] + cam.ax - cam.x; signAt[2] = NAME[1] + cam.az - cam.z; signAt[1] = foot(right[0], -right[2], smooth(.12, .7, Math.abs(look.yaw)));
     const q = project(signAt), away = scrollY/Hh, s = post.depth/q[2], show = q[2] > 2 ? 1 - smooth(.3, .72, away) : 0; post.now = q[2]; post.box = null;
     sign.style.opacity = show.toFixed(3); if(!show) return false; post.foot = q[1];
     const by = look.yaw - faced; faced = look.yaw; swing = reduce ? 0 : clamp((swing - (Math.abs(by) < 1 ? by*.5 : 0))*Math.exp(-dt*5), -.44, .44);   // it turns with the land, then swings back to face the visitor
@@ -1550,7 +1550,7 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
         const c = Math.round((((M[0]*x + M[4]*y + M[8]*z + M[12])/pw*.5 + .5)*W - x0)/step), top = (.5 - (M[1]*x + M[5]*y + M[9]*z + M[13])/pw*.5)*Hh; if(c >= 0 && c <= COLS && top < crest[c]) crest[c] = top;
       }
     }
-    let path2 = 'polygon(-20% -80%,120% -80%'; const lim = y0 + (post.h - post.line*.36)*s;   // whatever passes in front, the name stays readable
+    let path2 = 'polygon(-20% -80%,120% -80%'; const lim = y0 + (post.h - post.line*mix(.14, .4, smooth(.12, .6, Math.abs(look.yaw))))*s;   // at first the whole name shows; turned, hills may cover its feet
     for(let c = COLS; c >= 0; c--){ let y = crest[c]; if(y > 9e3) y = Math.min(crest[Math.max(0, c - 1)], crest[Math.min(COLS, c + 1)]); y = Math.min(y, y0 + post.h*s*3); if(y < lim) y = lim - (lim - y)*.18; path2 += `,${((x0 + c*step - q[0])/s + post.x - post.left).toFixed(1)}px ${((y - y0)/s).toFixed(1)}px`; }
     if(path2 !== veiled){ veiled = path2; sign.style.clipPath = sign.style.webkitClipPath = path2 + ')'; }
     // warmth: the pointer over the name, otherwise a slow stroll along it
