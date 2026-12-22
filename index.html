@@ -17,9 +17,10 @@
 <style>
 /* ===============================================================
    Shahkar Javid — portfolio
-   Concept: an activation field. The hero is a live field the
-   visitor excites; the rest of the page explains LLM systems in
-   the same hands-on way.
+   Concept: an activation field, as a landscape. The name stands
+   on it, scroll travels through it, and the visitor warms it,
+   cools it and turns it around while the page explains LLM
+   systems in the same hands-on way.
    Ember = active / excited. Cyan = inhibition / signal.
 ================================================================ */
 :root{
@@ -75,6 +76,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .boot-read em{font-style:normal;font-size:14px;color:var(--ink-3)}
 .booting .hero *{animation-play-state:paused!important}
 
+/* ---------- Clicking and dragging belong to the terrain: only what is worth copying can be selected ---------- */
+body{-webkit-user-select:none;user-select:none}
+input,.console-log,.case-text,.contact .mail,.contact a[href^="tel:"]{-webkit-user-select:text;user-select:text}
+a,img{-webkit-user-drag:none}
+.hero,main{touch-action:pan-y pinch-zoom}
+.chips{touch-action:pan-x pan-y pinch-zoom}
+/* the cursor shows that the view can be turned */
+.cursor-ring::before,.cursor-ring::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-4px;border:solid var(--ink);border-width:1.4px 1.4px 0 0;opacity:0;transition:opacity .3s,left .35s var(--ease-out),right .35s var(--ease-out)}
+.cursor-ring::before{left:7px;transform:rotate(-135deg)}
+.cursor-ring::after{right:7px;transform:rotate(45deg)}
+body.in-field .cursor-ring::before,body.in-field .cursor-ring::after{opacity:.5}
+body.turning .cursor-ring{width:62px;height:62px;border-color:var(--hot)}
+body.turning .cursor-ring::before,body.turning .cursor-ring::after{opacity:1}
+body.turning .cursor-ring::before{left:-14px}
+body.turning .cursor-ring::after{right:-14px}
+body.turning:not(.cursor-on){cursor:grabbing}
+
+.flat .hero-meta .hint{display:none}
 /* ---------- Grain ---------- */
 .grain{position:fixed;inset:0;pointer-events:none;z-index:950;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
@@ -136,18 +155,21 @@ section{position:relative}
 .scrub{will-change:transform,opacity}
 .scrub em{display:inline-block;will-change:transform}
 
-/* ---------- Hero ---------- */
-.hero{height:100vh;height:100svh;min-height:680px;position:relative;overflow:hidden;display:flex;align-items:flex-end}
-#field{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:
-  linear-gradient(180deg,rgba(15,21,33,.35) 0%,rgba(15,21,33,0) 30%,rgba(15,21,33,0) 55%,rgba(15,21,33,.82) 100%),
-  linear-gradient(90deg,rgba(15,21,33,.45) 0%,rgba(15,21,33,0) 50%)}
-.hero-inner{position:relative;z-index:2;width:100%;padding-bottom:60px;display:grid;grid-template-columns:1fr auto;gap:48px;align-items:end;will-change:transform,opacity}
-.hero h1{font-family:var(--display);font-weight:300;font-size:clamp(60px,11vw,164px);line-height:.9;letter-spacing:-.03em}
-.hero h1 .l{display:block;overflow:hidden;padding-bottom:.04em}
-.hero h1 .l > span{display:block;transform:translateY(110%);animation:rise 1.2s var(--ease-out) .1s forwards}
-.hero h1 .l:nth-child(2) > span{animation-delay:.22s}
-.hero h1 .ch{display:inline-block;font-variation-settings:'wght' 300,'SOFT' 0;transition:font-variation-settings .35s var(--ease-out),color .35s}
+/* ---------- Hero: the name stands on the terrain ---------- */
+.hero{height:100vh;height:100svh;min-height:640px;position:relative;overflow:hidden;display:flex;align-items:flex-end}
+.hero-inner{position:relative;z-index:2;width:100%;padding-bottom:60px;display:grid;grid-template-columns:1fr auto;column-gap:48px;align-items:end}
+.hero h1{grid-column:1/-1;justify-self:start;font-family:var(--display);font-weight:300;font-size:min(17vw,33vh,246px);line-height:.92;letter-spacing:-.035em;white-space:nowrap;margin-bottom:clamp(52px,10.5vh,110px);will-change:transform,opacity}
+.hero h1 .l{display:inline-block}
+.hero h1 .l + .l{margin-left:.17em}
+.flat .hero h1 .l{overflow:hidden;padding-right:.09em;margin-right:-.09em}
+.hero h1 .l > span{display:block;transform:translateY(112%);animation:rise 1.9s var(--ease-out) .25s forwards}
+.hero h1 .l:nth-child(2) > span{animation-delay:.45s}
+/* every letter is lit from the ground: pale at the top, hazy at its feet, amber where the land below it is warm (--t) */
+.hero h1 .ch{display:inline-block;padding:.24em .07em .3em;margin:-.24em -.07em -.3em;font-variation-settings:'wght' 300,'SOFT' 0;transition:font-variation-settings .35s var(--ease-out);
+  background:linear-gradient(180deg,rgba(240,166,74,0) 30%,rgba(240,166,74,var(--t,0)) 66%),linear-gradient(180deg,#F2F5FB 34%,#8F9EBD 68%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* while it is being measured, every letter is as light as it gets */
+.hero h1.still .ch{transition:none!important}
+.hero h1.light .ch{font-variation-settings:'wght' 300,'SOFT' 0!important}
 @keyframes rise{to{transform:translateY(0)}}
 @keyframes fadein{to{opacity:1}}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -170,7 +192,10 @@ section{position:relative}
 .hero-meta a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line-strong);transition:text-decoration-color .3s}
 .hero-meta a:hover{text-decoration-color:var(--hot)}
 @media (max-width:760px){
-  .hero{height:auto;min-height:100svh;padding-top:120px}
+  .hero{height:auto;min-height:100svh;padding-top:112px}
+  .hero h1{font-size:min(27.5vw,150px);margin-bottom:clamp(56px,11vh,120px)}
+  .hero h1 .l{display:block}
+  .hero h1 .l + .l{margin-left:0}
   .hero-inner{grid-template-columns:1fr;gap:30px;padding-bottom:44px}
   .hero-meta{text-align:left}
   .scroll-cue{display:none}
@@ -184,12 +209,12 @@ section{position:relative}
 .intro .facts div span{display:block;margin-top:10px;color:var(--ink-3);font-size:14px;max-width:26ch}
 @media (max-width:760px){.intro{padding:110px 0 80px}.intro .facts{grid-template-columns:1fr;gap:28px}}
 
-/* ---------- Terrain: one landscape behind everything after the hero ---------- */
+/* ---------- Terrain: one landscape behind everything ---------- */
 #terrain{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;display:block}
 .flat #terrain{display:none}
 /* small text on the terrain: a little lighter, with a little night around it */
-.intro,.ask-intro,.experience,.rail-head,.stack-section,.contact{--ink-3:#8A95AD}
-.intro .facts span,.lede,.ask-note,.job,.rail-head,.stack-row,.edu,.contact .links,.contact .foot{text-shadow:0 0 5px var(--bg),0 0 14px var(--bg)}
+.hero-meta,.intro,.ask-intro,.experience,.rail-head,.stack-section,.contact{--ink-3:#8A95AD}
+.hero-role,.hero-meta,.intro .facts span,.lede,.ask-note,.job,.rail-head,.stack-row,.edu,.contact .links,.contact .foot{text-shadow:0 0 5px var(--bg),0 0 14px var(--bg)}
 /* cards that are out of focus fade to navy, not to glass: the terrain must not show through their text */
 .card::after{content:"";position:absolute;inset:0;z-index:4;background:var(--bg);opacity:var(--fade,0);pointer-events:none}
 
@@ -469,7 +494,7 @@ html.lenis{scroll-behavior:auto}
 /* ---------- Motion off ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  .hero h1 .l > span{transform:none}
+  .hero h1 .l > span{transform:none;animation:none}
   .hero-role,.hero-cta,.hero-meta,.scroll-cue{opacity:1}
   .reveal-words span{opacity:1}
   html{scroll-behavior:auto}
@@ -536,22 +561,21 @@ html.lenis{scroll-behavior:auto}
 
 <!-- ============================ HERO ============================ -->
 <header class="hero" id="top">
-  <canvas id="field" aria-hidden="true"></canvas>
   <div class="wrap hero-inner" id="heroInner">
-    <div class="hero-main">
-      <h1 aria-label="Shahkar Javid"><span class="l"><span>Shahkar</span></span><span class="l"><span>Javid</span></span></h1>
+    <h1 aria-label="Shahkar Javid"><span class="l"><span>Shahkar</span></span><span class="l"><span>Javid</span></span></h1>
+    <div class="hero-move">
       <p class="hero-role"><b>AI Engineer</b>, MSc in AI &amp; Robotics. I design and ship LLM systems — agents, retrieval, fine‑tuning — and applied ML, and own them through serving, monitoring and evaluation. Currently at GemaTEG, Perugia.</p>
       <div class="hero-cta">
         <a class="btn btn-solid magnetic" href="#projects">See my projects</a>
         <a class="btn magnetic" href="#ask">Ask my portfolio agent</a>
       </div>
     </div>
-    <div class="hero-meta">
-      <span class="hint"><i></i><span id="heroHint">Move to activate the field. Click to send a pulse.</span></span>
+    <div class="hero-move"><div class="hero-meta">
+      <span class="hint"><i></i><span id="heroHint">Drag to look around. Click to send a pulse.</span></span>
       <span>MSc AI &amp; Robotics, Sapienza Rome</span>
       <span>Perugia, Italy</span>
       <a href="Shahkar_Javid_CV.pdf" target="_blank" rel="noopener">Download CV (PDF)</a>
-    </div>
+    </div></div>
   </div>
   <div class="scroll-cue" aria-hidden="true"></div>
 </header>
@@ -1072,7 +1096,7 @@ if(boot && html.classList.contains('booting')){
 } else if(boot) boot.remove();
 
 /* ---------------------------------------------------------------
-   Cursor. Inside the hero the ring reads out the temperature.
+   Cursor. On the terrain the ring turns amber, and shows that the view can be turned.
 ---------------------------------------------------------------- */
 const cur = $('#cursor'), ring = $('#ring');
 if(fine && !reduce){
@@ -1090,232 +1114,14 @@ if(fine && !reduce){
   d.addEventListener('pointerout', e => { if(e.target.closest && e.target.closest('a,button,input')) d.body.classList.remove('hover-link'); });
 }
 
-/* ---------------------------------------------------------------
-   Hero: an activation field.
-   CPU: a coarse 2D diffusion grid. The pointer excites it (ember),
-   a click sends an inhibitory pulse (cyan), and a feedback term on
-   the field average brings it back to rest.
-   GPU: a WebGL shader renders it as a halftone of glowing dots.
----------------------------------------------------------------- */
-const hero = $('.hero'), cv = $('#field');
-const KP = 8, KI = 3, KD = .5, COOL = .006;
-const S = { cols: 0, rows: 0, cell: 16, w: 0, h: 0, T: null, T2: null, B: null, mean: 0, max: 0, integ: 0, prevE: 0, dF: 0, u: 0, wander: Math.random()*20, bloom: null };
-const ptr = { x: 0, y: 0, vx: 0, vy: 0, on: false, last: null, hold: 0 };
-let pulses = [], heroVisible = true;
+if(!fine){ $$('[data-touch]').forEach(el => { el.textContent = el.dataset.touch; }); const hint = $('#heroHint'); if(hint) hint.textContent = 'Swipe sideways to look around. Tap to send a pulse.'; }
 
-function sizeSim(){
-  const r = hero.getBoundingClientRect();
-  S.w = r.width; S.h = r.height;
-  S.cell = clamp(Math.round(Math.min(S.w, S.h)/44), 12, 24);
-  S.cols = Math.ceil(S.w/S.cell) + 1; S.rows = Math.ceil(S.h/S.cell) + 1;
-  const n = S.cols*S.rows;
-  S.T = new Float32Array(n); S.T2 = new Float32Array(n); S.B = new Uint8Array(n);
-  S.integ = S.prevE = S.dF = S.u = S.mean = 0;
-}
-function inject(ci, cj, rad, amt){
-  const T = S.T, c = S.cols, r2 = rad*rad, s = r2/2.2;
-  const j0 = Math.max(0, Math.floor(cj - rad)), j1 = Math.min(S.rows - 1, Math.ceil(cj + rad));
-  const i0 = Math.max(0, Math.floor(ci - rad)), i1 = Math.min(c - 1, Math.ceil(ci + rad));
-  for(let j = j0; j <= j1; j++) for(let i = i0; i <= i1; i++){
-    const d2 = (i - ci)*(i - ci) + (j - cj)*(j - cj);
-    if(d2 < r2) T[j*c + i] += amt*Math.exp(-d2/s);
-  }
-}
-function stepSim(dt){
-  const f = dt/16.67, c = S.cols, rows = S.rows;
-  if(ptr.on){
-    const sp = Math.min(40, Math.hypot(ptr.vx, ptr.vy));
-    if(performance.now() >= ptr.hold) inject(ptr.x/S.cell - .5, ptr.y/S.cell - .5, 3.4, (.012 + sp*.011)*f);
-    ptr.vx *= .8; ptr.vy *= .8;
-  } else if(!reduce){
-    S.wander += dt*.00022;
-    const a = S.wander;
-    inject((.5 + .42*Math.cos(a*1.1))*c, (.46 + .3*Math.sin(a*.73))*rows, 3.2, .025*f);
-  }
-  if(S.bloom){ S.bloom.t += dt; inject(S.bloom.ci, S.bloom.cj, S.bloom.r, .05*f); if(S.bloom.t > 700) S.bloom = null; }
-  if(pulses.length){
-    const T = S.T;
-    for(const p of pulses){
-      p.age += dt;
-      const R = p.age*.012, ci = p.x/S.cell - .5, cj = p.y/S.cell - .5, w = 1.6, fade = Math.max(0, 1 - p.age/1200), amp = .05*fade/Math.max(1, R/3);
-      const j0 = Math.max(0, Math.floor(cj - R - w*2.5)), j1 = Math.min(rows - 1, Math.ceil(cj + R + w*2.5));
-      const i0 = Math.max(0, Math.floor(ci - R - w*2.5)), i1 = Math.min(c - 1, Math.ceil(ci + R + w*2.5));
-      for(let j = j0; j <= j1; j++) for(let i = i0; i <= i1; i++){
-        const dd = Math.hypot(i - ci, j - cj) - R;
-        if(dd > -w*2.5 && dd < w*2.5) T[j*c + i] -= amp*Math.exp(-dd*dd/(w*w))*f;
-      }
-    }
-    pulses = pulses.filter(p => p.age < 1200);
-  }
-  // feedback on the field average keeps it at rest: positive output cools, negative warms
-  const dts = Math.max(dt, 1)/1000, e = S.mean;
-  S.integ = clamp(S.integ + e*dts, -.25, .25);
-  const der = (e - S.prevE)/dts; S.prevE = e; S.dF += (der - S.dF)*.08;
-  S.u = clamp(KP*e + KI*S.integ + KD*S.dF, -.5, 1);
-  const cool = S.u*COOL*f, loss = Math.pow(.9965, f), k = .2;
-  const T = S.T, T2 = S.T2; let sum = 0, mx = -9;
-  for(let j = 0; j < rows; j++){
-    const jo = j*c, ju = (j > 0 ? j - 1 : 0)*c, jd = (j < rows - 1 ? j + 1 : j)*c;
-    for(let i = 0; i < c; i++){
-      const il = i > 0 ? i - 1 : 0, ir = i < c - 1 ? i + 1 : i, v0 = T[jo + i];
-      let v = v0 + k*((T[jo + il] + T[jo + ir] + T[ju + i] + T[jd + i])*.25 - v0);
-      v = v*loss - cool;
-      v = v < -.9 ? -.9 : v > 1.2 ? 1.2 : v;
-      T2[jo + i] = v; sum += v; if(v > mx) mx = v;
-    }
-  }
-  S.T = T2; S.T2 = T; S.mean = sum/(c*rows); S.max = mx;
-}
-function sampleSmooth(x, y){
-  const fx = clamp(x/S.cell - .5, 0, S.cols - 1.001), fy = clamp(y/S.cell - .5, 0, S.rows - 1.001);
-  const i = fx | 0, j = fy | 0, ax = fx - i, ay = fy - j, c = S.cols, T = S.T;
-  const a = T[j*c + i], b = T[j*c + i + 1], e = T[(j + 1)*c + i], g = T[(j + 1)*c + i + 1];
-  return (a*(1 - ax) + b*ax)*(1 - ay) + (e*(1 - ax) + g*ax)*ay;
-}
-
-// WebGL renderer (with a 2D fallback)
-let gl = null, c2 = null;
-const glU = {};
-const FS = `precision highp float;
-uniform sampler2D uT;uniform vec2 uRes;uniform vec2 uGrid;uniform float uCell;uniform float uPitch;
-float temp(vec2 px){return texture2D(uT,px/(uCell*uGrid)).r*2.1-.9;}
-vec3 ramp(float t){
-  vec3 slate=vec3(.106,.137,.2);
-  if(t>=0.){
-    float x=clamp(t/1.1,0.,1.);
-    vec3 c=mix(slate,vec3(.47,.2,.09),smoothstep(0.,.3,x));
-    c=mix(c,vec3(.941,.651,.29),smoothstep(.22,.7,x));
-    return mix(c,vec3(1.,.9,.72),smoothstep(.72,1.,x));
-  }
-  float x=clamp(-t/.8,0.,1.);
-  vec3 c=mix(slate,vec3(.12,.33,.42),smoothstep(0.,.3,x));
-  c=mix(c,vec3(.431,.816,.902),smoothstep(.25,.75,x));
-  return mix(c,vec3(.84,.96,1.),smoothstep(.8,1.,x));
-}
-void main(){
-  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
-  vec2 c=(floor(px/uPitch)+.5)*uPitch;
-  float t=temp(c),a=abs(t);
-  float tg=temp(px),ag=min(abs(tg),1.2);
-  vec3 col=vec3(.059,.082,.129)+ramp(tg)*pow(ag,1.5)*.22;
-  float r=uPitch*(.1+.36*smoothstep(.02,1.,a));
-  float m=1.-smoothstep(r-1.,r+1.,length(px-c));
-  vec3 dc=mix(vec3(.17,.21,.29),ramp(t),smoothstep(0.,.35,a));
-  col=mix(col,dc,m*(.55+.45*smoothstep(0.,.6,a)));
-  gl_FragColor=vec4(col,1.);
-}`;
-function initGL(){
-  try{ gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); }catch(err){ gl = null; }
-  if(!gl) return false;
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
-  const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'), fs = sh(gl.FRAGMENT_SHADER, FS);
-  if(!vs || !fs){ gl = null; return false; }
-  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-  if(!gl.getProgramParameter(pr, gl.LINK_STATUS)){ gl = null; return false; }
-  gl.useProgram(pr);
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  ['uT', 'uRes', 'uGrid', 'uCell', 'uPitch'].forEach(n => glU[n] = gl.getUniformLocation(pr, n));
-  gl.uniform1i(glU.uT, 0);
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; });
-  return true;
-}
-if(!initGL()) c2 = cv.getContext('2d');
-function sizeCanvas(){
-  const k = DPR();
-  cv.width = Math.round(S.w*k); cv.height = Math.round(S.h*k);
-  if(gl){
-    gl.viewport(0, 0, cv.width, cv.height);
-    gl.uniform2f(glU.uRes, cv.width, cv.height);
-    gl.uniform2f(glU.uGrid, S.cols, S.rows);
-    gl.uniform1f(glU.uCell, S.cell*k);
-    gl.uniform1f(glU.uPitch, (S.w < 760 ? 9 : 11)*k);
-  }
-}
-function drawField(){
-  if(gl){
-    const T = S.T, B = S.B, n = T.length;
-    for(let i = 0; i < n; i++){ const v = (T[i] + .9)*121.4; B[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, S.cols, S.rows, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, B);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-  } else if(c2){
-    const k = DPR(), P = 14; c2.setTransform(k, 0, 0, k, 0, 0);
-    c2.fillStyle = '#0F1521'; c2.fillRect(0, 0, S.w, S.h);
-    for(let y = P/2; y < S.h; y += P) for(let x = P/2; x < S.w; x += P){
-      const v = sampleSmooth(x, y), a = Math.min(1, Math.abs(v));
-      c2.fillStyle = a < .04 ? 'rgba(42,52,72,.7)' : v > 0 ? `rgba(240,166,74,${(.25 + a*.75).toFixed(2)})` : `rgba(110,208,230,${(.25 + a*.75).toFixed(2)})`;
-      c2.beginPath(); c2.arc(x, y, 1.2 + a*P*.36, 0, 6.283); c2.fill();
-    }
-  }
-}
-function resizeField(){ sizeSim(); sizeCanvas(); }
-resizeField();
-let lastW = S.w, lastH = S.h;
-addEventListener('resize', () => {
-  const r = hero.getBoundingClientRect();
-  if(Math.abs(r.width - lastW) > 2 || Math.abs(r.height - lastH) > 80){ lastW = r.width; lastH = r.height; resizeField(); }
-});
-
-hero.addEventListener('pointermove', e => {
-  const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  if(ptr.last){ ptr.vx = x - ptr.last.x; ptr.vy = y - ptr.last.y; }
-  ptr.last = { x, y }; ptr.x = x; ptr.y = y; ptr.on = true;
-  d.body.classList.add('in-field');
-});
-const ptrOff = () => { ptr.on = false; ptr.last = null; d.body.classList.remove('in-field'); };
-hero.addEventListener('pointerleave', ptrOff);
-hero.addEventListener('pointercancel', ptrOff);
-hero.addEventListener('pointerdown', e => {
-  const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  // quench: pull the heat out under the click, then send a cooling ring outward
-  const ci = x/S.cell - .5, cj = y/S.cell - .5, T = S.T, c = S.cols;
-  for(let j = Math.max(0, Math.floor(cj - 9)); j <= Math.min(S.rows - 1, Math.ceil(cj + 9)); j++)
-    for(let i = Math.max(0, Math.floor(ci - 9)); i <= Math.min(c - 1, Math.ceil(ci + 9)); i++){
-      const g = Math.exp(-((i - ci)*(i - ci) + (j - cj)*(j - cj))/26);
-      T[j*c + i] = T[j*c + i]*(1 - .9*g) - .3*g;
-    }
-  pulses.push({ x, y, age: 0 });
-  ptr.hold = performance.now() + 1100;
-  d.body.classList.add('cooling'); clearTimeout(ptr.coolT); ptr.coolT = setTimeout(() => d.body.classList.remove('cooling'), 1000);
-});
-new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe(hero);
-
-if(!fine){ $$('[data-touch]').forEach(el => { el.textContent = el.dataset.touch; }); const hint = $('#heroHint'); if(hint) hint.textContent = 'Drag to activate the field. Tap to send a pulse.'; }
-
-// The name: every letter's weight follows the field beneath it
+// The name, letter by letter: each one's weight and colour follow the ground beneath it (see the terrain)
 const chars = [];
 $$('.hero h1 .l > span').forEach(line => {
   const t = line.textContent; line.textContent = '';
   for(const ch of t){ const s = d.createElement('span'); s.className = 'ch'; s.textContent = ch; s.setAttribute('aria-hidden', 'true'); line.appendChild(s); chars.push({ el: s, w: 300 }); }
 });
-function updateLetters(){
-  const rects = chars.map(c => c.el.getBoundingClientRect()), h = hero.getBoundingClientRect();
-  chars.forEach((c, i) => {
-    const r = rects[i], v = sampleSmooth(r.left + r.width/2 - h.left, r.top + r.height*.55 - h.top);
-    const w = v >= 0 ? 300 + Math.min(1, v/.8)*430 : 300 + Math.max(-1, v/.5)*160;
-    if(Math.abs(w - c.w) > 4){ c.w = w; c.el.style.fontVariationSettings = `'wght' ${w | 0}, 'SOFT' ${(clamp01(v/.8)*100) | 0}`; }
-  });
-}
-
-let lastT = performance.now();
-every(now => {
-  const dt = Math.min(48, now - lastT); lastT = now;
-  if(!heroVisible || !S.T) return;
-  stepSim(dt); drawField(); updateLetters();
-});
-
-// The one orchestrated load moment: heat blooms under the name, the
-// letters thicken, and the controller visibly brings it back.
-onReveal(() => setTimeout(() => {
-  if(reduce || !S.T) return;
-  const r = $('.hero h1').getBoundingClientRect(), h = hero.getBoundingClientRect();
-  S.bloom = { ci: (r.left + r.width*.32 - h.left)/S.cell, cj: (r.bottom - r.height*.35 - h.top)/S.cell, r: 8, t: 0 };
-}, 380));
 
 /* ---------------------------------------------------------------
    Navigation: active section, section rail, mobile menu
@@ -1400,13 +1206,16 @@ function setStage(s){
   idxBars.forEach((el, i) => { el.classList.toggle('on', i === s); el.classList.toggle('done', i < s); });
 }
 /* ---------------------------------------------------------------
-   The terrain: the hero's activation field again, in relief, behind
-   everything that follows the hero. One landscape, one camera, and
-   scroll moves the camera from stop to stop. The flat field rises
-   into hills; the pipeline is built on them (Ground, Orchestrate,
-   Ship); then a lit line leads down a valley, along the projects
-   and up to the last summit. The pointer warms the ground, a click
-   sends a cooling ring, as in the hero.
+   The terrain: one landscape behind the whole page, drawn as an
+   activation field in relief, with one camera that scroll moves
+   from stop to stop. The name stands on it at the start, with a
+   ridge in front of its feet. One request leaves from there: it is
+   grounded, orchestrated and shipped (the pipeline is built on the
+   land), then a lit line follows it down a valley, along the
+   projects and up to the last summit.
+   The pointer warms the ground, a click sends a cooling ring, and a
+   drag turns the view: any side has land to look at. Scrolling on
+   leads back to the path.
    Returns null without WebGL: the page is then plain navy and the
    pipeline falls back to its flat SVG diagram.
 ---------------------------------------------------------------- */
@@ -1418,21 +1227,35 @@ function makeTerrain(onLost){
   const mix = (a, b, t) => a + (b - a)*t, smooth = (a, b, x) => { const t = clamp01((x - a)/(b - a)); return t*t*(3 - 2*t); };
   const EMBER = [.941, .651, .29], CYAN = [.431, .816, .902], DEEP = [.27, .50, .58], INK = [.914, .929, .961], SLATE = [.44, .50, .61];
 
-  /* The land. Quiet ground under the three scenes; after them a valley that follows the path, with a summit at its end */
-  const STEP = .125, X0 = -20, Z0 = -15.5, PARTS = 8, PN = 113, NX = PARTS*PN, NZ = 184, ROWS = NZ + 1, CX = [-7.5, 0, 7.5], TOP = [84, -4.6];
+  /* The land. The name stands in a basin: a rise in the middle, mountains on every side, and one pass where the path leaves.
+     Quiet ground under the three scenes; after them a valley that follows the path, with a summit at its end; and hills all
+     along the near side, for whoever turns round. */
+  const STEP = .125, PARTS = 10, PN = 113, NX = PARTS*PN, NZ = 240, ROWS = NZ + 1, X0 = -48.25, Z0 = -15.5, CX = [-7.5, 0, 7.5], NAME = [-34, -1.8], BASIN = [-34, 1.7], TOP = [84, -4.6];
   const lattice = (i, j) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0)/4294967296; };
   const noise = (x, z) => {
     const i = Math.floor(x), j = Math.floor(z), f = x - i, k = z - j, u = f*f*f*(f*(f*6 - 15) + 10), v = k*k*k*(k*(k*6 - 15) + 10);
     return mix(mix(lattice(i, j), lattice(i + 1, j), u), mix(lattice(i, j + 1), lattice(i + 1, j + 1), u), v);
   };
   const fbm = (x, z) => (noise(x, z) + .5*noise(x*2.03 + 17.3, z*2.03 + 5.1) + .22*noise(x*4.1 + 3.7, z*4.1 + 9.2))/1.72;
-  const path = x => mix(mix(.45, -3.2 + 1.3*Math.sin(x*.21 + .6) + .5*Math.sin(x*.47), smooth(9.3, 20, x)), TOP[1], smooth(74, 82, x));
+  const path = x => x < 0
+    ? mix(mix(3.1, -.5 + 1.1*Math.sin(x*.33 + 2.2), smooth(-31.5, -25, x)), 1.55, smooth(-15, -8.8, x))   // from the name to the first scene
+    : mix(mix(.45, -3.2 + 1.3*Math.sin(x*.21 + .6) + .5*Math.sin(x*.47), smooth(9.3, 20, x)), TOP[1], smooth(74, 82, x));
   const shape = (x, z) => {
-    const far = smooth(11, 19, x), scene = Math.min(Math.hypot(x - CX[0], z*.95 - .1), Math.hypot(x - CX[1], z*.95 - .1), Math.hypot(x - CX[2], z*.95 - .1));
-    const open = mix(smooth(1.3, 4.2, scene), far && smooth(1, 5.8, Math.abs(z - path(x))), far), p = far && Math.hypot(x - TOP[0], z - TOP[1]);
-    return (2.5 + 2.6*far)*Math.pow(fbm(x*.3 + 11.4, z*.3 + 4.2), 1.5)*(.2 - .08*far + .8*open)
-      + smooth(mix(-3, -6, far), mix(-8.5, -13.5, far), z)*(1.5 + 1.6*far)*fbm(x*.34 + 40, z*.3) - smooth(3.5, 7.5, z)*(.5 + far) + far*3.4*Math.exp(-p*p/7)
-      + smooth(20, 27, x)*(1 - smooth(49, 55, x))*(4.6*fbm(x*.42 + 7.7, z*.3 + 9) - .5)*Math.exp(-(z - 3.6)*(z - 3.6)/3.4);   // the valley's near side, where Work looks along it
+    const far = smooth(11, 19, x), left = smooth(-16, -23, x), base = Math.pow(fbm(x*.3 + 11.4, z*.3 + 4.2), 1.5); let h = 0;
+    if(left < 1){
+      const scene = Math.min(Math.hypot(x - CX[0], z*.95 - .1), Math.hypot(x - CX[1], z*.95 - .1), Math.hypot(x - CX[2], z*.95 - .1)), p = far && Math.hypot(x - TOP[0], z - TOP[1]);
+      const open = mix(smooth(1.3, 4.2, scene), far && smooth(1, 5.8, Math.abs(z - path(x))), far);
+      h = (2.5 + 2.6*far)*base*(.2 - .08*far + .8*open)
+        + smooth(mix(-3, -6, far), mix(-8.5, -13.5, far), z)*(1.5 + 1.6*far)*fbm(x*.34 + 40, z*.3) - smooth(3.5, 7.5, z)*(.5 + far) + far*3.4*Math.exp(-p*p/7)
+        + smooth(20, 27, x)*(1 - smooth(49, 55, x))*(4.6*fbm(x*.42 + 7.7, z*.3 + 9) - .5)*Math.exp(-(z - 3.6)*(z - 3.6)/3.4);   // the valley's near side, where Work looks along it
+    }
+    h += smooth(7.6, 12.5, z)*(.6 + 4.6*fbm(x*.31 + 5, z*.3 + 2));
+    if(left > 0){
+      const r = Math.hypot(x - BASIN[0], z - BASIN[1]), east = smooth(-30, -26.5, x);
+      h = mix(h, .8*base + (.6 + .3*noise(x*.42 + 3.1, z*.42 + 2.7))*(1 - smooth(1.9, 5.4, r)) - .19*Math.exp(-((x + 32.5)*(x + 32.5) + (z + .2)*(z + .2)*.5)/.85)   // low in front of the J: without its hook the name reads wrong
+        + smooth(5.1, 10.6, r)*(1 + 4.7*fbm(x*.3 + 21, z*.26 + 3))*mix(1, smooth(.5, 5.2, Math.abs(z - path(x))), east)*(1 - .82*smooth(-31, -27, x)*smooth(1.8, 4.6, z)*(1 - smooth(8.8, 11.4, z))), left);   // the camera leaves over the low side
+    }
+    return h;
   };
   const H = new Float32Array((NX + 1)*ROWS), known = new Uint8Array(NX + 1);   // stored column by column, filled when needed
   const column = i => { if(known[i]) return; known[i] = 1; for(let j = 0; j < ROWS; j++) H[i*ROWS + j] = shape(X0 + i*STEP, Z0 + j*STEP); };
@@ -1443,7 +1266,7 @@ function makeTerrain(onLost){
 
   /* The activation field, same idea as in the hero: heat spreads and fades, a click sends a cooling ring.
      It covers a window of the land that travels with the camera. */
-  const CELL = .25, AC = 120, AR = 93, LIFT = .34;
+  const CELL = .25, AC = 120, AR = 121, LIFT = .34;
   let A = new Float32Array(AC*AR), A2 = new Float32Array(AC*AR), wx = 0, rings = [], stirred = 1;
   const bytes = new Uint8Array(AC*AR);
   function follow(x){
@@ -1459,12 +1282,21 @@ function makeTerrain(onLost){
         if(q < 1) A[j*AC + i] += amt*Math.exp(-q*2.4);
       }
   };
+  // a ring cools the ground down to a set depth: many quick clicks make more rings, never a brighter land
+  function chill(x, z){
+    const last = rings[rings.length - 1]; if(!last || last.age > 130) rings.push({ x, z, age: 0 }); if(rings.length > 7) rings.shift();
+    const ci = (x - X0)/CELL - wx, cj = (z - Z0)/CELL;
+    for(let j = Math.max(1, Math.floor(cj - 4)); j <= Math.min(AR - 2, Math.ceil(cj + 4)); j++) for(let i = Math.max(1, Math.floor(ci - 4)); i <= Math.min(AC - 2, Math.ceil(ci + 4)); i++){
+      const o = j*AC + i, q = ((i - ci)*(i - ci) + (j - cj)*(j - cj))/16; if(q < 1 && A[o] > -.55) A[o] += (-.55 - A[o])*.75*Math.exp(-q*2.4);
+    }
+  }
   function stepField(f){
+    const share = Math.pow(rings.length || 1, -.2), pull = 1 - Math.pow(.6, f);
     for(const r of rings){
-      r.age += f*16.67; const R = r.age*.0042, amp = .085*Math.max(0, 1 - r.age/1300)*f;
+      r.age += f*16.67; const R = r.age*.0042, low = -.6*share*Math.max(0, 1 - r.age/1300);
       for(let j = 1; j < AR - 1; j++) for(let i = 1; i < AC - 1; i++){
         const q = Math.hypot(X0 + (wx + i)*CELL - r.x, Z0 + j*CELL - r.z) - R;
-        if(Math.abs(q) < .8) A[j*AC + i] -= amp*Math.exp(-q*q/.1);
+        if(Math.abs(q) < .8 && A[j*AC + i] > low) A[j*AC + i] += (low - A[j*AC + i])*pull*Math.exp(-q*q/.1);
       }
     }
     rings = rings.filter(r => r.age < 1300);
@@ -1501,7 +1333,7 @@ float quiet(){vec2 s=gl_FragCoord.xy/uRes;s.y=1.-s.y;
   const relief = program(`attribute vec3 aP;attribute vec2 aN;uniform mat4 uM;uniform sampler2D uA;uniform vec4 uBox;uniform float uRise;varying vec3 vP;varying vec3 vN;
 void main(){vec3 p=aP;p.y*=uRise;${VTF ? `p.y+=(texture2D(uA,(aP.xz-uBox.xy)*uBox.zw).r*2.1-.9)*${LIFT.toFixed(2)};` : ''}vP=p;vN=vec3(aN.x*uRise,1.,aN.y*uRise);gl_Position=uM*vec4(p,1.);}`,
 `#extension GL_OES_standard_derivatives:enable
-precision highp float;varying vec3 vP;varying vec3 vN;uniform sampler2D uA;uniform vec4 uBox;uniform vec3 uCam,uSun;uniform float uFog,uRise;${QUIET}
+precision highp float;varying vec3 vP;varying vec3 vN;uniform sampler2D uA;uniform vec4 uBox;uniform vec3 uCam,uSun;uniform float uFog,uRise,uRim;${QUIET}
 float act(vec2 p){return texture2D(uA,(p-uBox.xy)*uBox.zw).r*2.1-.9;}
 vec3 ramp(float t){
   vec3 slate=vec3(.106,.137,.2);
@@ -1514,12 +1346,13 @@ void main(){
   vec2 q=vP.xz/.105,c=floor(q)+.5;float t=act(c*.105),a=abs(t),ts=act(vP.xz),as=min(abs(ts),1.2);
   vec2 fw=fwidth(q);float w=max(fw.x,fw.y);
   float r=.11+.20*lit+.24*smoothstep(.02,1.,a),m=1.-smoothstep(r-w*.75,r+w*.75,length(q-c));
-  m=mix(m,3.14*r*r,smoothstep(.3,.75,w));
+  m=mix(m,3.14*r*r,smoothstep(.3,.75,w))*smoothstep(.6,2.7,d);
   vec3 col=bg+vec3(.030,.040,.060)*lit+ramp(ts)*pow(as,1.5)*.24;
   vec3 dc=mix(mix(vec3(.15,.19,.27),vec3(.36,.45,.58),lit),ramp(t),smoothstep(0.,.35,a));
   col=mix(col,dc,m*(.62+.38*smoothstep(0.,.6,a)));
-  float f=1.-exp(-pow(d*uFog,2.8)),e=smoothstep(10.,20.,vP.x);
-  f=max(f,smoothstep(mix(-6.8,-11.8,e),mix(-9.3,-15.3,e),vP.z));f=max(f,smoothstep(5.8,7.4,vP.z));f=max(f,max(smoothstep(-16.,-19.6,vP.x),smoothstep(88.,92.6,vP.x)));
+  col+=vec3(.10,.13,.18)*uRim*pow(1.-clamp(dot(n,(uCam-vP)/d),0.,1.),3.5);
+  float f=1.-exp(-pow(d*uFog,2.8)),e=max(smoothstep(10.,20.,vP.x),smoothstep(-14.,-20.,vP.x));
+  f=max(f,smoothstep(mix(-6.8,-11.8,e),mix(-9.3,-15.3,e),vP.z));f=max(f,smoothstep(12.,14.4,vP.z));f=max(f,max(smoothstep(-44.,-48.,vP.x),smoothstep(88.,92.6,vP.x)));
   gl_FragColor=vec4(mix(col,bg,max(f,quiet())),1.);}`);
   const points = program(`attribute vec3 aP;attribute vec4 aC;attribute vec2 aS;uniform mat4 uM;uniform float uPx,uFog;uniform vec3 uCam;varying vec4 vC;varying float vK,vF;
 void main(){gl_Position=uM*vec4(aP,1.);gl_PointSize=clamp(aS.x*uPx/gl_Position.w,1.5,240.);vC=aC;vK=aS.y;vF=exp(-pow(length(aP-uCam)*uFog,2.8));}`,
@@ -1530,10 +1363,10 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
   float a=exp(-r*r*4.5)*k*smoothstep(1.,.6,r);gl_FragColor=vec4(c*a,0.);}`);
   if(!relief || !points) return null;
   const names = (p, list) => Object.fromEntries(list.map(n => [n, g.getUniformLocation(p, n)]));
-  const uR = names(relief, ['uM', 'uA', 'uBox', 'uCam', 'uSun', 'uFog', 'uRise', 'uAcross', 'uDown', 'uTop', 'uRes']), uP = names(points, ['uM', 'uPx', 'uShy', 'uFog', 'uCam', 'uAcross', 'uDown', 'uTop', 'uRes']);
+  const uR = names(relief, ['uM', 'uA', 'uBox', 'uCam', 'uSun', 'uFog', 'uRise', 'uRim', 'uAcross', 'uDown', 'uTop', 'uRes']), uP = names(points, ['uM', 'uPx', 'uShy', 'uFog', 'uCam', 'uAcross', 'uDown', 'uTop', 'uRes']);
   const buffer = (type, data, use = g.STATIC_DRAW) => { const b = g.createBuffer(); g.bindBuffer(type, b); g.bufferData(type, data, use); return b; };
   // the mesh comes in parts along x, all with the same topology; a part is built when there is time, or when it comes into view
-  const index = new Uint16Array(PN*NZ*6), parts = Array(PARTS).fill(null), todo = [0, 1, 2, 3, 4, 5, 6, 7];
+  const index = new Uint16Array(PN*NZ*6), parts = Array(PARTS).fill(null), todo = [1, 0, 2, 3, 4, 5, 6, 7, 8, 9];
   for(let i = 0, m = 0; i < PN; i++) for(let j = 0; j < NZ; j++, m += 6){ const c = i*ROWS + j; index.set([c, c + 1, c + ROWS, c + ROWS, c + 1, c + ROWS + 1], m); }
   const bIndex = buffer(g.ELEMENT_ARRAY_BUFFER, index);
   function part(n){
@@ -1556,7 +1389,9 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
   const tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tex); g.pixelStorei(g.UNPACK_ALIGNMENT, 1);
   for(const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);
   g.enable(g.DEPTH_TEST); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.clearColor(.059, .082, .129, 1);
-  let alive = true; canvas.addEventListener('webglcontextlost', () => { alive = false; onLost(); });
+  let alive = true; canvas.addEventListener('webglcontextlost', () => {   // the name goes back to being plain type on the page
+    alive = false; for(const key of ['opacity', 'transform', 'clipPath', 'webkitClipPath']) sign.style[key] = ''; d.body.classList.remove('in-field', 'turning'); onLost();
+  });
   // kinds: 0 flat dot, 1 sphere, 2 glow
   const put = (p, c, a, size, kind = 0) => {
     if(np >= MAX || a < .01) return; const o = np++*9;
@@ -1564,41 +1399,49 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
   };
   const ball = (p, c, a, size, halo = .8) => { put(p, c, a*halo, size*4.2, 2); put(p, c, a, size, 1); };
 
-  /* The camera's stops. x, y, z is what it looks at; rise is how far the flat field has become land; sx and sy move
-     the view off the text; tip is where the lit line has got to, and with keep the camera stays that far from the line.
+  /* The camera's stops. x, y, z is what it looks at; sx and sy move the view off the text; lead and tip are where the lit
+     line has got to, before and after the pipeline, and with keep the camera stays that far from the line.
+     A turn goes around a point that is arm nearer than that, and sun is the light's own turn.
      q dims the land for text: between which two points across the screen, and how much left and right of them.
      m is what a phone does differently (there q is one value for the whole screen). */
   const STOPS = [
-    { x: -12.4, y: 0, z: -1.2, yaw: 0, pitch: 1.42, dist: 11, rise: 0, q: [.4, .7, .5, .1], m: { q: .4 } },                                        // the hero's field, still flat
-    { x: -11, y: .8, z: -1, yaw: .5, pitch: .46, dist: 8.4, sx: .42, q: [.56, .92, .62, 0], m: { q: .45 } },                                       // it rises
+    { x: NAME[0], y: 1.4, z: NAME[1], yaw: 0, pitch: .1, dist: 10.5, lead: -32.3, sun: -1.25, arm: 3.5, lift: .03, q: [.3, .62, .42, 0], m: { q: .12, lead: -33.4, lift: .33 } },                  // the name
+    { x: -21, y: .9, z: -.8, yaw: .42, pitch: .4, dist: 8.6, sx: .42, lead: -19.6, arm: 4.4, q: [.56, .92, .62, 0], m: { q: .45 } },                          // the first words
     { x: CX[0], y: .85, z: .2, yaw: .24, pitch: .44, dist: 7, sx: .37, q: [.34, .6, .97, 0], m: { q: 0, sx: 0 } },                                 // Ground
     { x: CX[1], y: .85, z: .2, yaw: -.24, pitch: .52, dist: 7.2, sx: .37, q: [.34, .6, .97, 0], m: { q: 0, sx: 0 } },                              // Orchestrate
     { x: CX[2], y: .85, z: .2, yaw: .08, pitch: .42, dist: 7, sx: .37, q: [.34, .6, .97, 0], m: { q: 0, sx: 0 } },                                 // Ship
-    { x: 17, y: 1, z: -3.6, yaw: -.4, pitch: .36, dist: 8.6, q: [.36, .5, .56, .1], m: { q: .45 } },                                               // Ask
-    { x: 26, y: 1.2, yaw: -1.12, pitch: .26, dist: 8.4, sx: .56, tip: 27.4, keep: .1, q: [.5, .8, .58, 0], m: { q: .45, sy: .1 } },                 // Work, into the valley
-    { x: 46, y: 1.2, yaw: -1.2, pitch: .24, dist: 8.4, sx: .56, tip: 48, keep: .1, q: [.5, .8, .58, 0], m: { q: .45, sy: .1 } },                    // Work, end of the valley
-    { x: 55, y: 1.5, yaw: -.24, pitch: .3, dist: 9, tip: 56, keep: -2.8, q: [0, 1, .12, .12], m: { q: .2 } },                                      // Projects, first card
-    { x: 68, y: 1.5, yaw: .2, pitch: .3, dist: 9, tip: 69, keep: -2.8, q: [0, 1, .12, .12], m: { q: .2 } },                                        // Projects, last card
+    { x: 17, y: 1, z: -3.6, yaw: -.4, pitch: .36, dist: 8.6, arm: 4.6, q: [.36, .5, .56, .1], m: { q: .45 } },                                               // Ask
+    { x: 26, y: 1.2, yaw: -1.12, pitch: .26, dist: 8.4, sx: .56, tip: 27.4, keep: .1, arm: 5.8, q: [.5, .8, .58, 0], m: { q: .45, sy: .1 } },                 // Work, into the valley
+    { x: 46, y: 1.2, yaw: -1.2, pitch: .24, dist: 8.4, sx: .56, tip: 48, keep: .1, arm: 5.8, q: [.5, .8, .58, 0], m: { q: .45, sy: .1 } },                    // Work, end of the valley
+    { x: 55, y: 1.5, yaw: -.24, pitch: .3, dist: 9, tip: 56, keep: -2.8, arm: 5, q: [0, 1, .12, .12], m: { q: .2 } },                                      // Projects, first card
+    { x: 68, y: 1.5, yaw: .2, pitch: .3, dist: 9, tip: 69, keep: -2.8, arm: 5, q: [0, 1, .12, .12], m: { q: .2 } },                                        // Projects, last card
     { x: 75.5, y: .6, z: -3, yaw: .34, pitch: .8, dist: 12, tip: 81.3, q: [0, 1, .5, .44], m: { q: .45, pitch: .6 } },                               // Stack, from above
     { x: 82.6, y: 2, z: -4.2, yaw: .3, pitch: .2, dist: 9.4, sx: .46, tip: 84, q: [.42, .66, .84, 0], m: { q: .22, x: 84, y: 3.6, z: TOP[1], sx: .52, sy: .7, dist: 8.6 } }   // Contact, the summit
-  ].map(s => ({ rise: 1, sx: 0, sy: 0, tip: 9.3, z: -3, stay: s.keep === undefined ? 0 : 1, keep: 0, ...s }));
-  STOPS[0].rise = 0;
+  ].map(s => ({ sx: 0, sy: 0, lead: -8.8, tip: 9.3, sun: 0, arm: 0, lift: 0, z: -3, stay: s.keep === undefined ? 0 : 1, keep: 0, ...s }));
   const PHONE = STOPS.map(s => ({ ...s, ...s.m, q: [0, 1, s.m.q, s.m.q] }));
   const cr = (a, b, c, e, t) => b + .5*t*(c - a + t*(2*a - 5*b + 4*c - e + t*(3*(b - c) + e - a)));
-  const TAN = Math.tan(.33), cam = { rise: 1 }; let M, eye, fwd, right, up, k = 1, W = 1, Hh = 1;
-  const look = { yaw: 0, px: 0, py: 0, tx: 0, ty: 0 };
+  const TAN = Math.tan(.33), cam = { rise: 0 }; let M, eye, fwd, right, up, k = 1, W = 1, Hh = 1;
+  // what the visitor adds: a turn (it stays, and scrolling undoes it) and a slight lean with the pointer
+  const look = { yaw: 0, pitch: 0, vy: 0, vp: 0, px: 0, py: 0, tx: 0, ty: 0 };
   function setCamera(u){
     const narrow = isNarrow(), list = narrow ? PHONE : STOPS, v = clamp(u + 2, 0, list.length - 1), i = Math.min(list.length - 2, Math.floor(v)), t = v - i, S = n => list[clamp(n, 0, list.length - 1)];
     for(const key of ['x', 'y', 'z', 'yaw', 'pitch', 'dist', 'sx', 'sy']) cam[key] = cr(S(i - 1)[key], S(i)[key], S(i + 1)[key], S(i + 2)[key], t);
-    for(const key of ['tip', 'keep']) cam[key] = mix(S(i)[key], S(i + 1)[key], t);
+    for(const key of ['tip', 'lead', 'keep', 'sun', 'arm']) cam[key] = mix(S(i)[key], S(i + 1)[key], t);
     cam.z = mix(cam.z, path(cam.tip) + cam.keep, smooth(0, 1, mix(S(i).stay, S(i + 1).stay, t)));
-    cam.rise = mix(S(i).rise, S(i + 1).rise, smooth(0, 1, t)); cam.q = S(i).q.map((a, n) => mix(a, S(i + 1).q[n], t));
+    cam.q = S(i).q.map((a, n) => mix(a, S(i + 1).q[n], t));
+    // turned, hills may come close behind the text: more quiet there
+    const far = smooth(.35, 1.1, Math.abs(look.yaw))*(u < 0 ? smooth(-1.8, -1.2, u)*(1 - smooth(-.6, -.1, u)) : smooth(2.4, 3, u)*(1 - smooth(8.2, 8.7, u))); cam.q[2] = mix(cam.q[2], Math.max(cam.q[2], .8), far); if(!narrow){ cam.q[0] = mix(cam.q[0], Math.max(cam.q[0], .64), far); cam.q[1] = mix(cam.q[1], Math.max(cam.q[1], .92), far); }
     if(!narrow) cam.q[3] = Math.max(cam.q[3], .56*smooth(1240, 1120, W)*smooth(3.3, 3.9, u)*(1 - smooth(5.1, 5.7, u)));   // small windows: Work's text reaches the line
     // on a phone the pipeline plays in the upper half of the screen, and the text gets the lower half
     const half = narrow ? smooth(-.7, -.05, u)*(1 - smooth(2.05, 2.7, u)) : 0; k = mix(1, view.offsetHeight/Hh, half); cam.half = half;
-    const shape = W/(Hh*k), fit = narrow ? mix(1.8, shape < .8 ? 1.42 : shape < 1.15 ? 1.24 : 1.05, half) : Math.max(1, 1.64/shape);
-    const yaw = cam.yaw + look.yaw + look.px*.05, pitch = cam.pitch + look.py*.02 + (shape < 1.15 ? .1*half : 0), dist = (cam.dist + (u > 0 && u < 2 ? Math.sin(u % 1*Math.PI)*.9 : 0))*fit, cp = Math.cos(pitch), sp = Math.sin(pitch);
-    fwd = [-Math.sin(yaw)*cp, -sp, -Math.cos(yaw)*cp]; eye = [cam.x - fwd[0]*dist, cam.y - fwd[1]*dist, cam.z - fwd[2]*dist]; eye[1] = Math.max(eye[1], land(eye[0], eye[2])*cam.rise + .9);
+    const shape = W/(Hh*k), fit = narrow ? mix(mix(1.15, 1.8, smooth(-1.9, -1, u)), shape < .8 ? 1.42 : shape < 1.15 ? 1.24 : 1.05, half) : Math.max(1, 1.64/shape);
+    const yaw = cam.yaw + look.yaw + look.px*.05, sn = Math.sin(yaw), cs = Math.cos(yaw), dist = (cam.dist + (u > 0 && u < 2 ? Math.sin(u % 1*Math.PI)*.9 : 0))*fit;
+    let pitch = clamp(cam.pitch + look.pitch + look.py*.02 + (shape < 1.15 ? .1*half : 0), .05, 1.4);
+    const arm = cam.arm*fit*Math.cos(pitch), ax = cam.ax = cam.x + (Math.sin(cam.yaw) - sn)*arm, az = cam.az = cam.z + (Math.cos(cam.yaw) - cs)*arm;
+    cam.top = mix(Math.max(.4, cam.pitch + .26), 1.25, smooth(-.6, 0, u)*(1 - smooth(2, 2.6, u)));   // from how high it can be seen: the scenes from right above, the mountains only while they still rise
+    eye = [ax + sn*Math.cos(pitch)*dist, cam.y + Math.sin(pitch)*dist, az + cs*Math.cos(pitch)*dist];
+    const over = eye[2] > Z0 && eye[2] < Z0 + NZ*STEP ? land(eye[0], eye[2])*cam.rise + 1.05 - eye[1] : 0; if(over > 0){ eye[1] += over; pitch = Math.atan2(eye[1] - cam.y, Math.cos(pitch)*dist); }   // over a hill, not through it
+    const cp = Math.cos(pitch), sp = Math.sin(pitch); fwd = [-sn*cp, -sp, -cs*cp];
     right = [Math.cos(yaw), 0, -Math.sin(yaw)]; up = [right[1]*fwd[2] - right[2]*fwd[1], right[2]*fwd[0] - right[0]*fwd[2], right[0]*fwd[1] - right[1]*fwd[0]]; cam.sy += 1 - k - .04*k*half;
     const F = k/TAN, n = .2, r = 60, e = a => -(a[0]*eye[0] + a[1]*eye[1] + a[2]*eye[2]), dr = e(right), du = e(up), df = e(fwd), A1 = (r + n)/(n - r), B1 = 2*r*n/(n - r);
     // clip = projection (with the off-centre shift) times view, written out
@@ -1616,7 +1459,7 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
   const ray = (mx, my) => { const a = (mx/W*2 - 1 - cam.sx)*TAN/k*W/Hh, b = (1 - my/Hh*2 - cam.sy)*TAN/k; return [0, 1, 2].map(n => fwd[n] + right[n]*a + up[n]*b); };
   function pick(mx, my){ // where the pointer touches the land
     const r = ray(mx, my);
-    for(let t = 1, n = 0; n < 220; n++){ const x = eye[0] + r[0]*t, y = eye[1] + r[1]*t, z = eye[2] + r[2]*t, h = y - land(x, z)*cam.rise; if(h < .02) return x > X0 && x < 92 && z > -15 && z < 7 ? [x, z] : null; t += Math.max(.03, h*.5); if(t > 30) return null; }
+    for(let t = 1, n = 0; n < 220; n++){ const x = eye[0] + r[0]*t, y = eye[1] + r[1]*t, z = eye[2] + r[2]*t, h = y - land(x, z)*cam.rise; if(h < .02) return x > X0 && x < 92 && z > -15 && z < 13 ? [x, z] : null; t += Math.max(.03, h*.5); if(t > 30) return null; }
     return null;
   }
 
@@ -1675,51 +1518,124 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
     return best && Math.hypot(best[0] - mid[0], best[1] - mid[1], best[2] - mid[2]) < 2.7 ? best : null;
   }
 
-  /* Input. In the pipeline: hover or drag to steer, drag to look around. Everywhere: the pointer warms the land, a click sends a ring. */
-  const ptr = { x: 0, y: 0, on: false, scene: false }, SOLID = 'a,button,input,dialog,.card,.console,.hero,.mnav,#noteMap'; let down = null;
+  /* The name is a sign on the land. It keeps its place there while the camera moves, the ground in front of it covers its
+     feet, and each letter gets heavier and warmer with the ground it stands on. */
+  const sign = $('.hero h1'), post = { x: 0, y: 0, left: 0, top: 0, w: 0, h: 0, line: 0, depth: 10, foot: -200, box: null }, signAt = [NAME[0], 0, NAME[1]];
+  let hot = null, swing = 0, faced = 0, bloom = 0, stroll = Math.random()*20, veiled = '';
+  function plantSign(){ // measure the name where the page puts it, and aim the first camera so that this is where it stands
+    sign.classList.add('still', 'light'); sign.style.transform = 'none'; const last = $$('.l', sign).pop(), line = last.firstElementChild, mark = d.createElement('i'); mark.style.cssText = 'display:inline-block;width:0;height:0'; line.appendChild(mark);
+    const b = sign.getBoundingClientRect(), ink = chars.map(c => c.el.getBoundingClientRect()), a = Math.min(...ink.map(q => q.left)), z = Math.max(...ink.map(q => q.right));
+    const slid = new DOMMatrixReadOnly(getComputedStyle(line).transform).m42 || 0;   // the letters may still be on their way up
+    Object.assign(post, { x: (a + z)/2, y: mark.getBoundingClientRect().bottom - slid + scrollY, left: b.left, top: b.top + scrollY, w: b.width, h: b.height, line: last.offsetHeight }); mark.remove(); sign.classList.remove('light'); void sign.offsetWidth; sign.classList.remove('still');
+    sign.style.transformOrigin = `${(post.x - post.left).toFixed(1)}px ${(post.y - post.top).toFixed(1)}px`; signAt[0] = NAME[0]; signAt[2] = NAME[1]; signAt[1] = foot(1, 0);
+    const list = isNarrow() ? PHONE : STOPS, s = list[0], keep = [look.yaw, look.pitch, look.px, look.py, cam.rise]; s.sx = s.sy = 0; look.yaw = look.pitch = look.px = look.py = 0; cam.rise = 1;
+    setCamera(-2); const q = project(signAt); post.depth = q[2]; s.sx = (post.x - q[0])/W*2; s.sy = -(post.y - q[1])/Hh*2; [look.yaw, look.pitch, look.px, look.py, cam.rise] = keep;
+  }
+  const foot = (cs, sn) => { let h = 0; for(let n = -2; n <= 2; n++) h += land(signAt[0] + cs*n*1.7, signAt[2] - sn*n*1.7); return h/5 + (isNarrow() ? PHONE : STOPS)[0].lift; };   // the height of the land it stands on
+  // the ground right under a point of the screen, at the depth where the name stands
+  const under = x => { const a = ((x/W*2 - 1) - cam.sx)*TAN/k*W/Hh, w = post.now; return [eye[0] + w*(fwd[0] + right[0]*a), eye[2] + w*(fwd[2] + right[2]*a)]; };
+  const COLS = 96, crest = new Float32Array(COLS + 1);
+  function standSign(dt, f){
+    signAt[0] = NAME[0] + cam.ax - cam.x; signAt[2] = NAME[1] + cam.az - cam.z; signAt[1] = foot(right[0], -right[2]);
+    const q = project(signAt), away = scrollY/Hh, s = post.depth/q[2], show = q[2] > 2 ? 1 - smooth(.3, .72, away) : 0; post.now = q[2]; post.box = null;
+    sign.style.opacity = show.toFixed(3); if(!show) return false; post.foot = q[1];
+    const by = look.yaw - faced; faced = look.yaw; swing = reduce ? 0 : clamp((swing - (Math.abs(by) < 1 ? by*.5 : 0))*Math.exp(-dt*5), -.44, .44);   // it turns with the land, then swings back to face the visitor
+    sign.style.transform = `translate3d(${(q[0] - post.x).toFixed(2)}px,${(q[1] - post.y + scrollY).toFixed(2)}px,0)${Math.abs(swing) > .002 ? ` perspective(${Math.round(Hh/TAN/2)}px) rotateY(${swing.toFixed(4)}rad)` : ''} scale(${s.toFixed(4)})`;
+    // the skyline of everything nearer than the name, column by column, cuts the letters off
+    const x0 = q[0] - (post.x - post.left)*s - 40, x1 = x0 + post.w*s + 80, step = (x1 - x0)/COLS, far = q[2]*(.985 - .4*smooth(.25, 1.3, Math.abs(look.yaw))), y0 = q[1] - (post.y - post.top)*s; crest.fill(1e4);
+    for(let i = 0; i <= 130; i++){
+      const a = ((x0 + (x1 - x0)*(i/130*1.16 - .08))/W*2 - 1 - cam.sx)*TAN/k*W/Hh, dx = fwd[0] + right[0]*a, dz = fwd[2] + right[2]*a;
+      for(let j = 0; j < 28; j++){
+        const w = 1.6 + (far - 1.6)*j/27, x = eye[0] + w*dx, z = eye[2] + w*dz, y = ground(x, z), pw = M[3]*x + M[7]*y + M[11]*z + M[15]; if(pw < .5 || pw > far*1.01) continue;
+        const c = Math.round((((M[0]*x + M[4]*y + M[8]*z + M[12])/pw*.5 + .5)*W - x0)/step), top = (.5 - (M[1]*x + M[5]*y + M[9]*z + M[13])/pw*.5)*Hh; if(c >= 0 && c <= COLS && top < crest[c]) crest[c] = top;
+      }
+    }
+    let path2 = 'polygon(-20% -80%,120% -80%'; const lim = y0 + (post.h - post.line*.36)*s;   // whatever passes in front, the name stays readable
+    for(let c = COLS; c >= 0; c--){ let y = crest[c]; if(y > 9e3) y = Math.min(crest[Math.max(0, c - 1)], crest[Math.min(COLS, c + 1)]); y = Math.min(y, y0 + post.h*s*3); if(y < lim) y = lim - (lim - y)*.18; path2 += `,${((x0 + c*step - q[0])/s + post.x - post.left).toFixed(1)}px ${((y - y0)/s).toFixed(1)}px`; }
+    if(path2 !== veiled){ veiled = path2; sign.style.clipPath = sign.style.webkitClipPath = path2 + ')'; }
+    // warmth: the pointer over the name, otherwise a slow stroll along it
+    const r = post.box = [x0 + 40, y0, x1 - 40, y0 + post.h*s], over = ptr.on && !turning && ptr.x > r[0] && ptr.x < r[2] && ptr.y > r[1] - 20 && ptr.y < r[3] + 10;
+    if(over){ hot = null; const g = under(ptr.x); heat(g[0], g[1], .95*q[2]/10.5, (.028 + Math.min(40, ptr.speed)*.0035)*f); }
+    else if(!reduce && !ptr.on){ stroll += dt*.23; const x = r[0] + (r[2] - r[0])*(.5 + .46*Math.cos(stroll*1.1)), g = under(x); heat(g[0], g[1], 1.05*q[2]/10.5, .036*f); }
+    if(bloom > 0){ bloom -= dt; const g = under(r[0] + (r[2] - r[0])*.32); heat(g[0], g[1], 2.1*q[2]/10.5, .05*f); }
+    const boxes = chars.map(c => c.el.getBoundingClientRect());
+    chars.forEach((c, i) => {
+      const b = boxes[i], g = under(b.left + b.width/2), v = Math.max(warmth(g[0], g[1]), warmth(g[0], g[1] - .3), warmth(g[0], g[1] + .3)), low = Math.min(0, warmth(g[0], g[1])), w = v > .02 ? 300 + Math.min(1, v/.8)*430 : 300 + Math.max(-1, low/.5)*160;
+      if(Math.abs(w - c.w) > 4){ c.w = w; c.el.style.fontVariationSettings = `'wght' ${w | 0}, 'SOFT' ${(clamp01(v/.8)*100) | 0}`; c.el.style.setProperty('--t', clamp01(v/.75).toFixed(2)); }
+      if(v > .1 && i % 2) put([g[0], signAt[1] + .25 + v*.35, g[1]], EMBER, v*.2, 3.4*q[2]/10.5, 2);   // the light behind the ridge
+    });
+    return true;
+  }
+
+  /* Input. The pointer warms the land and a click sends a ring; a drag turns the view, with a mouse in every direction, with
+     a finger sideways (up and down scrolls the page). Over the first scene the pointer steers the query. */
+  const ptr = { x: 0, y: 0, on: false, scene: false, speed: 0 }, SOLID = 'a,button,input,dialog,.card,.console,.mnav,#noteMap'; let down = null, turning = false, dropped = -1e9;
+  const over = e => e.target.closest ? e.target : d.body, field = (on, cold) => { d.body.classList.toggle('in-field', on); if(cold){ d.body.classList.add('cooling'); clearTimeout(ptr.coolT); ptr.coolT = setTimeout(() => d.body.classList.remove('cooling'), 1000); } };
+  const release = () => { if(turning) dropped = performance.now(); if(turning && (reduce || performance.now() - down.t > 80)) look.vy = look.vp = 0; down = null; turning = false; d.body.classList.remove('turning'); };
   addEventListener('pointermove', e => {
-    const t = e.target.closest ? e.target : d.body; ptr.x = e.clientX; ptr.y = e.clientY; ptr.scene = view.contains(t);
-    ptr.on = ptr.scene || e.pointerType === 'mouse' && !t.closest(SOLID);
-    if(e.pointerType === 'mouse'){ look.tx = ptr.x/W*2 - 1; look.ty = ptr.y/Hh*2 - 1; }
-    if(down){ down.moved = Math.max(down.moved, Math.hypot(ptr.x - down.x, ptr.y - down.y)); if(down.moved > 6 && down.scene && e.pointerType === 'mouse') look.yaw = clamp(down.yaw - (ptr.x - down.x)*.004, -.9, .9); }
+    const t = over(e), mouse = e.pointerType === 'mouse', dx = e.clientX - ptr.x, dy = e.clientY - ptr.y; ptr.speed = Math.hypot(dx, dy); ptr.x = e.clientX; ptr.y = e.clientY; ptr.scene = view.contains(t);
+    ptr.on = ptr.scene || mouse && !t.closest(SOLID); if(mouse){ field(ptr.on); look.tx = ptr.x/W*2 - 1; look.ty = ptr.y/Hh*2 - 1; }
+    if(!down) return; down.moved = Math.max(down.moved, Math.hypot(ptr.x - down.x, ptr.y - down.y));
+    if(down.moved > 6 && !turning && (mouse || !(down.scene && now_.u > -.5 && now_.u < .5))){ turning = true; d.body.classList.add('turning'); }
+    if(turning){ const a = -dx*(mouse ? .0055 : .008), b = mouse ? dy*.0026 : 0; look.yaw += a; look.pitch = clamp(look.pitch + b, .06 - cam.pitch, cam.top - cam.pitch); const now = performance.now(), dt = Math.max(8, now - down.t)/1000; down.t = now; look.vy = clamp(mix(look.vy, a/dt, .4), -3, 3); look.vp = clamp(mix(look.vp, b/dt, .4), -1.5, 1.5); }
   }, { passive: true });
   addEventListener('pointerdown', e => {
-    const t = e.target.closest ? e.target : d.body; if(t.closest(SOLID)){ down = null; return; }
-    down = { x: e.clientX, y: e.clientY, yaw: look.yaw, moved: 0, scene: view.contains(t) }; ptr.x = e.clientX; ptr.y = e.clientY; ptr.scene = down.scene; ptr.on = down.scene || e.pointerType === 'mouse';
+    const t = over(e), card = !!t.closest('.card'); dropped = -1e9; if(e.button || t.closest(SOLID) && !t.closest('.card-hit')){ down = null; return; }   // a drag may also start on a project card
+    down = { x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), scene: view.contains(t), card }; ptr.x = e.clientX; ptr.y = e.clientY; ptr.scene = down.scene; ptr.on = down.scene || e.pointerType === 'mouse' && !card; look.vy = look.vp = 0;
   });
-  addEventListener('pointerup', e => { if(down && down.moved <= 6 && M && shown > .3){ const p = pick(e.clientX, e.clientY); if(p) rings.push({ x: p[0], z: p[1], age: 0 }); } down = null; if(e.pointerType !== 'mouse') ptr.on = false; });
-  addEventListener('pointercancel', () => { ptr.on = false; down = null; }); html.addEventListener('mouseleave', () => { ptr.on = false; });
+  addEventListener('pointerup', e => {
+    if(down && !down.card && down.moved <= 6 && M){ const b = post.box, p = b && e.clientX > b[0] && e.clientX < b[2] && e.clientY > b[1] && e.clientY < b[3] ? under(e.clientX) : pick(e.clientX, e.clientY);   // on the name: the ground it stands on
+      if(p){ chill(p[0], p[1]); field(ptr.on, true); } }
+    release(); if(e.pointerType !== 'mouse') ptr.on = false;
+  });
+  addEventListener('click', e => { if(performance.now() - dropped < 60){ e.preventDefault(); e.stopPropagation(); } }, true);   // letting go after a drag is not a click
+  addEventListener('pointercancel', () => { ptr.on = false; release(); }); html.addEventListener('mouseleave', () => { ptr.on = false; field(false); });
+  // pressing on the land never selects the text beside it, and still takes the focus out of a field; and nowhere does a
+  // quick second click mark a word
+  addEventListener('mousedown', e => {
+    const t = over(e); if(e.button || t.closest('input')) return;
+    if(!t.closest(SOLID)){ e.preventDefault(); const a = d.activeElement; if(a && a !== d.body && a.blur) a.blur(); } else if(e.detail > 1) e.preventDefault();
+  });
 
-  /* Scroll says where we are: which stop, how much of each scene and of the lines is drawn, where the hero ends */
-  const goal = { u: -2, s: [0, 0, 0], l: [0, 0], hero: 1 }, now_ = { u: -2, s: [0, 0, 0], l: [0, 0] };
-  let tipAt = null, shown = 0, veil = 0, T = 0, order = 0, wait = .4, nextReq = 0, quality = 1, slow = 0, drawn = '';
+  /* Scroll says where we are: which stop, how much of each scene and of the lines is drawn */
+  const goal = { u: -2, s: [0, 0, 0], l: [0, 0] }, now_ = { u: -2, s: [0, 0, 0], l: [0, 0] };
+  let tipAt = null, veil = 0, grow = reduce ? 1 : 0, born = 0, rolled = scrollY, T = 0, order = 0, wait = .4, nextReq = 0, quality = 1, slow = 0, drawn = '';
   function resize(){
     W = canvas.offsetWidth || innerWidth; Hh = canvas.offsetHeight || innerHeight; const s = Math.min(1.6, DPR(), Math.sqrt(5e6/(W*Hh)))*quality, w = Math.round(W*s), h = Math.round(Hh*s);
     if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
-    labels.forEach(l => { l.w = 0; }); drawn = '';
+    labels.forEach(l => { l.w = 0; }); drawn = ''; if(sign) plantSign();
   }
+  onReveal(() => { born = 1; setTimeout(() => { if(!reduce) bloom = .75; }, 900); });   // the flat field becomes land, the name comes up behind the ridge
   function frame(ms){
     if(!alive) return; build();
     const dt = Math.min(.05, ms/1000), f = dt*60, e = reduce ? 1 : 1 - Math.exp(-dt*7), before = now_.u; T += dt;
-    if(goal.hero >= .97 && shown < .001){ now_.u = goal.u; hide(labels); return; }   // nothing but the hero on screen
+    if(born && grow < 1) grow = Math.min(1, grow + dt/2.6); cam.rise = 1 - Math.pow(1 - grow, 3);
     if(ms > 27 && ms < 200){ if(++slow > 40 && quality > .55){ quality *= .82; slow = 0; resize(); } } else slow = Math.max(0, slow - .5);
     now_.u = mix(now_.u, goal.u, e); goal.s.forEach((v, i) => { now_.s[i] = mix(now_.s[i], v, e); }); goal.l.forEach((v, i) => { now_.l[i] = mix(now_.l[i], v, e); });
     // a jump across the page (a menu link) is a blink, not a flight
     const speed = reduce ? Math.abs(goal.u - before) > .6 ? 99 : 0 : Math.abs(now_.u - before)/Math.max(dt, .001); veil = mix(veil, smooth(2.4, 6, speed), 1 - Math.exp(-dt*(speed > 2.4 ? 16 : 4))); if(reduce && speed) veil = 1;
-    shown = smooth(.97, .45, goal.hero);
     if(!reduce){ look.px = mix(look.px, look.tx, .06*f); look.py = mix(look.py, look.ty, .06*f); }
-    if(!down) look.yaw *= Math.exp(-dt*.7);
+    if(!turning){ // let go, the turn runs out; scroll on, and it unwinds
+      const back = Math.exp(-Math.abs(scrollY - rolled)/Hh*3.4), run = Math.exp(-dt*5); look.yaw = (look.yaw + look.vy*dt)*back; look.pitch = clamp(look.pitch + look.vp*dt, .06 - cam.pitch, cam.top - cam.pitch)*back; look.vy *= run; look.vp *= run;
+      if(Math.abs(look.yaw) > Math.PI) look.yaw -= Math.sign(look.yaw)*2*Math.PI;
+    }
+    rolled = scrollY; ptr.speed *= .8;
     setCamera(now_.u); follow(cam.x); np = 0;
     const u = now_.u, near = [0, 1, 2].map(i => clamp01(i === 0 && u < 0 ? 1.2 + u*3 : i === 2 && u > 2 ? 1.2 - (u - 2)*3.4 : 1.35 - Math.abs(u - i)*1.9)), [s0, s1, s2] = now_.s, live = near.some(a => a > 0);
-    const aimed = ptr.on && ptr.scene && near[0] > .5 && s0 > .4 ? aim(ptr.x, ptr.y) : null, hitPoint = ptr.on && !aimed ? pick(ptr.x, ptr.y) : null;
+    const aimed = ptr.on && !turning && ptr.scene && near[0] > .5 && s0 > .4 ? aim(ptr.x, ptr.y) : null, hitPoint = ptr.on && !turning && !aimed ? pick(ptr.x, ptr.y) : null;
     const on = (s, a) => smooth(a, a + .16, s);
     if(hitPoint) heat(hitPoint[0], hitPoint[1], .85, .02*f);
+    const named = sign && u < -1 && standSign(dt, f);
     if(live) viewTop = view.getBoundingClientRect().top;
 
     // the line, and the packet that rides its tip while you scroll
     lines.forEach((line, i) => { const n = now_.l[i]*(line.length - 1); if(Math.abs(cam.x - line[65][0]) > 22) return;
       line.forEach(([x, z], j) => { if(j <= n) put([x, ground(x, z) + .035, z], EMBER, .85, .045); });
       if(n > 1 && n < line.length - 2){ const [x, z] = line[Math.round(n)]; ball([x, ground(x, z) + .1, z], EMBER, 1, .15); heat(x, z, .7, .06*f); } });
+    if(u < .6){ // the request sets out from the name, and turns into the query of the first scene
+      for(let x = Math.max((isNarrow() ? PHONE : STOPS)[0].lead, cam.x - 16); x < Math.min(cam.lead, cam.x + 16); x += .075){ const z = path(x); put([x, ground(x, z) + .035, z], EMBER, .85, .045); }
+      const z = path(cam.lead), a = 1 - smooth(-.3, 0, u); if(a){ ball([cam.lead, ground(cam.lead, z) + .1, z], EMBER, a, .15); heat(cam.lead, z, .62, .026*f*a); }
+    }
     if(cam.tip > 9.4){ // past Ship it runs ahead of the camera, down the valley and up the summit
       for(let x = Math.max(9.3, cam.x - 14, cam.tip - 34); x < Math.min(cam.tip, cam.x + 16); x += .075){ const z = path(x); put([x, ground(x, z) + .035, z], EMBER, .85*smooth(0, 10, x - cam.tip + 34), .045); }
       const z = path(cam.tip), p = [cam.tip, ground(cam.tip, z) + .1, z], x = project(p)[0]/W, q = mix(cam.q[2], cam.q[3], smooth(cam.q[0], cam.q[1], x)); tipAt = [x, project(p)[1]/Hh];
@@ -1773,15 +1689,15 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
 
     stepField(f);
     // when nothing on screen has changed, the last picture stays
-    const still = `${M.reduce((s, v) => s + v.toFixed(3), '')}${shown.toFixed(2)}${veil.toFixed(2)}${goal.hero.toFixed(2)}`; if(!live && !stirred && still === drawn) return; drawn = still; stirred = 0;
+    const still = `${M.reduce((s, v) => s + v.toFixed(3), '')}${veil.toFixed(2)}${cam.rise.toFixed(3)}`; if(!live && !named && !stirred && still === drawn) return; drawn = still; stirred = 0;
     for(let i = 0; i < A.length; i++){ const v = (A[i] + .9)*121.4; bytes[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
-    const fog = .058*7.1/Math.max(7.1, Math.hypot(eye[0] - cam.x, eye[2] - cam.z)), dim = 1 - shown*(1 - veil*.85), n = isNarrow();
-    const across = cam.q, downBy = n ? [.40, .52, .74*cam.half, 0] : [.86, 1, .35, 0], topBy = [Math.max(0, goal.hero), goal.hero > 0 ? .3 : .17, dim];
+    const fog = mix(.05, .058, smooth(-2, -1, u))*7.1/Math.max(7.1, Math.hypot(eye[0] - cam.x, eye[2] - cam.z)), dim = veil*.85, n = isNarrow();
+    const across = cam.q, first = 1 - smooth(-2, -1.3, u), downBy = n ? [mix(.40, .5, first), mix(.52, .9, first), mix(.74*cam.half, .5, first), 0] : [mix(.86, .5, first), 1, mix(.35, .6, first), 0], topBy = [0, .17, dim];
     const shared = u => { g.uniformMatrix4fv(u.uM, false, M); g.uniform3fv(u.uCam, eye); g.uniform1f(u.uFog, fog); g.uniform4fv(u.uAcross, across); g.uniform4fv(u.uDown, downBy); g.uniform3fv(u.uTop, topBy); g.uniform2f(u.uRes, canvas.width, canvas.height); };
     g.viewport(0, 0, canvas.width, canvas.height); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     g.disable(g.BLEND); g.useProgram(relief); g.bindTexture(g.TEXTURE_2D, tex); g.texImage2D(g.TEXTURE_2D, 0, g.LUMINANCE, AC, AR, 0, g.LUMINANCE, g.UNSIGNED_BYTE, bytes);
-    shared(uR); g.uniform1i(uR.uA, 0); g.uniform4f(uR.uBox, X0 + (wx - .5)*CELL, Z0 - .5*CELL, 1/(AC*CELL), 1/(AR*CELL)); g.uniform1f(uR.uRise, cam.rise);
-    const sun = cam.yaw*smooth(2.2, 3.2, u); g.uniform3f(uR.uSun, .62*Math.cos(sun) - .48*Math.sin(sun), .62, -.62*Math.sin(sun) - .48*Math.cos(sun));   // past the pipeline the light turns with the camera
+    shared(uR); g.uniform1i(uR.uA, 0); g.uniform4f(uR.uBox, X0 + (wx - .5)*CELL, Z0 - .5*CELL, 1/(AC*CELL), 1/(AR*CELL)); g.uniform1f(uR.uRise, cam.rise); g.uniform1f(uR.uRim, 1 - smooth(-1.2, -.4, u)*(1 - smooth(2.3, 3, u)));
+    const sun = cam.sun + cam.yaw*smooth(2.2, 3.2, u) + look.yaw*.85; g.uniform3f(uR.uSun, .62*Math.cos(sun) - .48*Math.sin(sun), .62, -.62*Math.sin(sun) - .48*Math.cos(sun));   // from the front on the name, from behind the hills elsewhere; past the pipeline it turns with the camera
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bIndex);
     for(let i = 0; i < PARTS; i++) if(inView(parts[i] || { x0: X0 + i*PN*STEP, x1: X0 + (i + 1)*PN*STEP, hi: 6 })){ const b = part(i).b; attr(relief, 'aP', b, 3, 20, 0); attr(relief, 'aN', b, 2, 20, 12); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bIndex); g.drawElements(g.TRIANGLES, index.length, g.UNSIGNED_SHORT, 0); }
     g.enable(g.BLEND); g.depthMask(false); g.useProgram(points); shared(uP); g.uniform1f(uP.uPx, canvas.height*k/TAN/2); g.uniform1f(uP.uShy, mix(1, 2.6, smooth(2.1, 2.9, u)));   // past the pipeline the line steps back behind text
@@ -1790,17 +1706,17 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=vC.a*vF*pow(1.-quiet(
   }
   let draws = 0; resize(); addEventListener('resize', resize); d.addEventListener('visibilitychange', () => { drawn = ''; }); if(d.fonts) d.fonts.ready.then(resize);
   let last = performance.now(); every(now => { const ms = now - last; last = now; frame(ms); });
-  return { at: o => Object.assign(goal, o), stats: () => ({ np, quality, cam: now_.u, calls: calls.length, reqs: reqs.length, query: [...query], draws, left: todo.length, eye: [...(eye || [])], veil, tipAt }) };
+  return { at: o => Object.assign(goal, o), ridge: () => post.foot + 8, stats: () => ({ np, quality, turn: [look.yaw, look.pitch], cam: now_.u, calls: calls.length, reqs: reqs.length, query: [...query], draws, left: todo.length, eye: [...(eye || [])], veil, tipAt }) };
 }
 
 let terrain = makeTerrain(() => { terrain = null; html.classList.add('flat'); updatePipeline(); });
 html.classList.toggle('flat', !terrain);
-const heroEl = $('.hero'), introEl = $('.intro'), stageText = $('.stage-text', pipe), sceneEl = $('#sysView'), [askEl, workEl, projectsEl, stackEl, contactEl] = ['#ask', '#work', '#projects', '#stack', '#contact'].map(s => $(s));
-/* The camera's place on its way, as one number: -2 the hero's flat field, 0 to 2 the three stages, 3 Ask,
+const stageText = $('.stage-text', pipe), sceneEl = $('#sysView'), [askEl, workEl, projectsEl, stackEl, contactEl] = ['#ask', '#work', '#projects', '#stack', '#contact'].map(s => $(s));
+/* The camera's place on its way, as one number: -2 the name, 0 to 2 the three stages, 3 Ask,
    4 to 5 Work, 6 to 7 Projects, 8 Stack, 9 Contact. Every mark is the scrolling left until that place is reached. */
 function placeOnPath(vh){
   const top = el => el.getBoundingClientRect().top, end = el => el.getBoundingClientRect().bottom - vh;
-  const marks = [[top(introEl) - vh*.9, -2], [top(pipe) - vh*.95, -1], [top(pipe), 0], [end(pipe), 2], [top(askEl), 3], [end(askEl), 3.15], [top(workEl), 4], [end(workEl), 5], [top(projectsEl), 6], [end(projectsEl), 7], [top(stackEl), 8], [end(stackEl), 8.25], [Math.min(top(contactEl) - vh*.06, html.scrollHeight - vh - scrollY), 9]];
+  const marks = [[vh*.03 - scrollY, -2], [top(pipe) - vh*.95, -1], [top(pipe), 0], [end(pipe), 2], [top(askEl), 3], [end(askEl), 3.15], [top(workEl), 4], [end(workEl), 5], [top(projectsEl), 6], [end(projectsEl), 7], [top(stackEl), 8], [end(stackEl), 8.25], [Math.min(top(contactEl) - vh*.06, html.scrollHeight - vh - scrollY), 9]];
   for(let i = 1; i < marks.length; i++) marks[i][0] = Math.max(marks[i][0], marks[i - 1][0] + 1);
   const i = marks.findIndex(m => m[0] > 0); if(i < 0) return 9; if(!i) return -2;
   const [a, b] = [marks[i - 1], marks[i]]; return a[1] + (b[1] - a[1])*(-a[0])/(b[0] - a[0]);
@@ -1808,19 +1724,19 @@ function placeOnPath(vh){
 // with reduced motion the camera does not fly: every section has one still view, and changes in the dark
 const settle = u => { if(!reduce) return u; const s = Math.round(u); return s === 5 ? 4 : s === 7 ? 6 : s; };
 function updatePipeline(){
-  const vh = innerHeight, r = pipe.getBoundingClientRect(), p = clamp01(-r.top/(r.height - vh)), hero = clamp01(heroEl.getBoundingClientRect().bottom/vh), inside = r.top <= 0 && r.bottom >= vh;
+  const vh = innerHeight, r = pipe.getBoundingClientRect(), p = clamp01(-r.top/(r.height - vh)), inside = r.top <= 0 && r.bottom >= vh;
   if(isNarrow()){
     stages.forEach(el => el.classList.add('on')); currentStage = -1;
     if(terrain){
       const e = stages.map(el => clamp01((vh*.99 - el.getBoundingClientRect().top)/(vh*.4)));
       stageText.style.setProperty('--cut', Math.max(-60, sceneEl.getBoundingClientRect().bottom - stageText.getBoundingClientRect().top - 14).toFixed(0) + 'px');
-      terrain.at({ hero, u: settle(inside ? easeIO(e[1]) + easeIO(e[2]) : placeOnPath(vh)), s: [clamp01((vh*.3 - r.top)/(vh*.6)), e[1], e[2]], l: [e[1], e[2]] });
+      terrain.at({ u: settle(inside ? easeIO(e[1]) + easeIO(e[2]) : placeOnPath(vh)), s: [clamp01((vh*.3 - r.top)/(vh*.6)), e[1], e[2]], l: [e[1], e[2]] });
     } else { [0, 1, 2].forEach(k => drawGroup(k, 1)); cloud.style.opacity = 1; clines.forEach(l => l.classList.add('on')); packet.setAttribute('opacity', 0); }
     return;
   }
   if(terrain){
     const along = (a, b) => clamp01((p - a)/(b - a));
-    terrain.at({ hero, u: settle(inside ? easeIO(along(.28, .42)) + easeIO(along(.60, .74)) : placeOnPath(vh)), s: [clamp01((vh*.25 - r.top)/(vh*.7)), along(.36, .48), along(.68, .80)], l: [along(.27, .41), along(.59, .73)] });
+    terrain.at({ u: settle(inside ? easeIO(along(.28, .42)) + easeIO(along(.60, .74)) : placeOnPath(vh)), s: [clamp01((vh*.25 - r.top)/(vh*.7)), along(.36, .48), along(.68, .80)], l: [along(.27, .41), along(.59, .73)] });
     setStage(p < .35 ? 0 : p < .67 ? 1 : 2); return;
   }
   const s0 = Math.min(1, p/.3), s1 = clamp01((p - .36)/.26), s2 = clamp01((p - .68)/.26);
@@ -1887,7 +1803,7 @@ cards.forEach(c => {
 });
 
 // section headings, hero parallax, facts, contact headline
-const heroInner = $('#heroInner'), cue = $('.scroll-cue');
+const heroMoves = $$('.hero-move'), ridgeY = () => terrain ? terrain.ridge() : -200, cue = $('.scroll-cue');
 const scrubTitles = $$('.section-title:not([data-words])'); scrubTitles.forEach(t => t.classList.add('scrub'));
 const factsWrap = $('.intro .facts'), facts = $$('.intro .facts > div');
 const glow = $('.contact .glow'), big = $('.contact .big'), bigWords = [];
@@ -1907,9 +1823,7 @@ const scatter = bigWords.map((_, i) => ({ x: ((i*53) % 7 - 3)*22, y: ((i*37) % 5
 function updateScrubs(){
   if(reduce) return;
   const vh = innerHeight, hp = clamp01(scrollY/(vh*.9));
-  heroInner.style.transform = `translate3d(0,${(-hp*140).toFixed(1)}px,0)`;
-  heroInner.style.opacity = (1 - hp*1.15).toFixed(3);
-  cv.style.opacity = (1 - hp*.7).toFixed(3);
+  if(hp < 1) heroMoves.forEach(el => { const y = ridgeY() - el.getBoundingClientRect().top, m = y > -90 ? `linear-gradient(transparent ${y.toFixed(0)}px,#000 ${(y + 90).toFixed(0)}px)` : ''; if(el.dataset.mask !== m){ el.dataset.mask = m; el.style.maskImage = el.style.webkitMaskImage = m; } el.style.visibility = y > el.offsetHeight ? 'hidden' : ''; });   // text that climbs to the name dissolves at its ridge
   cue.style.visibility = hp > .05 ? 'hidden' : '';
   scrubTitles.forEach(t => {
     const r = t.getBoundingClientRect(), p = clamp01((vh*.95 - r.top)/(vh*.45));
